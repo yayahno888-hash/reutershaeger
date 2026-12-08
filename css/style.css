@@ -452,7 +452,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .contact__facts { margin: 0; display: grid; gap: 1.5rem; }
 .contact__facts dt { font-size: .85rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage); margin-bottom: .3rem; }
 .contact__facts dd { margin: 0; font-size: 1.1rem; }
-.contact__links { display: flex; flex-wrap: wrap; gap: .6rem; }
+.contact__links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 
 .footer { padding: 3rem 0; background: var(--cream); font-size: .95rem; }
 .footer__grid { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: center; }

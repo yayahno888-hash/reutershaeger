@@ -613,7 +613,7 @@
     function loop() {
       if (!state.running) return;
       var raw = clock.getDelta();
-      if (quality === 1) {
+      if (quality === 1 || mobile) {
         // auf 30 fps begrenzen: halbe Arbeit für die Grafikeinheit
         perf.acc += raw;
         if (perf.acc < 1 / 31) { requestAnimationFrame(loop); return; }

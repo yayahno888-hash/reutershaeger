@@ -388,7 +388,7 @@
   later(function () {
     $$('[data-words]').forEach(function (el) {
       splitWords(el);
-      gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
+      gsap.fromTo($$('.w', el), { opacity: function (i, w) { return w.closest('em') ? 0.8 : 0.55; } }, {
         opacity: 1, stagger: 0.05, ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true }
       });

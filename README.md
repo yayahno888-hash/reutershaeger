@@ -1,7 +1,17 @@
 # Reutershäger Tagespflege – neue Website
 
+**Live-Demo: [yayahno888-hash.github.io/reutershaeger](https://yayahno888-hash.github.io/reutershaeger/)**
+
 Neuaufbau von [reutershaeger-tagespflege.de](https://www.reutershaeger-tagespflege.de/) (bisher Jimdo Creator).
 Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu Impressum und Datenschutz.
+Zielgruppe sind ältere Menschen und ihre Angehörigen, oft mit älteren Handys: große Schrift, hoher Kontrast, schneller Start auch ohne starkes Gerät.
+
+<p>
+  <img src="docs/preview-desktop.jpg" alt="Startseite am Desktop: 3D-Schwan auf dem Teich, Überschrift Tagsüber in guten Händen" width="72%">
+  <img src="docs/preview-mobile.jpg" alt="Startseite am Handy" width="24%">
+</p>
+
+**Technik:** HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt · three.js (eigener Wasser-Shader mit Spiegelung) · GSAP ScrollTrigger · Lenis · alle Schriften und Bibliotheken lokal.
 
 ## Was die Seite zeigt
 
@@ -9,7 +19,7 @@ Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu
 |---|---|
 | Hero | Schwan aus dem Logo in Echtzeit-3D (three.js) auf einem Teich mit echter Spiegelung, Wellen, Seerosen und Schilf. Beim Scrollen schwenkt die Kamera um den Schwan. Ein Klick oder Tipp aufs Wasser zieht Kreise, ab und zu springt ein Fisch. |
 | Willkommen | Leitsatz, Wort für Wort eingeblendet, und die drei Werte aus dem alten Text (Respekt, Akzeptanz & Toleranz, Wertschätzung). |
-| Räume | Durchflug durch sechs Räume: Jede neue Aufnahme öffnet sich als Bogentür an der Stelle, an der im vorherigen Foto eine Tür ist. |
+| Räume | Sechs Räume im Vollbild: Jedes neue Foto schiebt sich wie eine Karte von unten herein, das vorherige tritt verkleinert und abgedunkelt zurück. Nur `transform`/`opacity`, damit es auch auf schwachen Handys flüssig bleibt. |
 | Ein Tag bei uns | Horizontale Zeitleiste 08:00–16:00, eine Sonne wandert mit Uhrzeit über den Bogen. |
 | Leistungen | Die neun Leistungen der alten Seite in drei Gruppen, Strichzeichnung des Hauses. |
 | Kosten | Rechner: Pflegegrad wählen → Budget nach § 41 SGB XI (Stand 2026), Hinweis Entlastungsbetrag 131 €. |
@@ -31,6 +41,7 @@ Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu
 - Bei Datensparmodus oder sehr langsamem Netz (2G) wird kein 3D geladen, stattdessen erscheint der Schwan aus dem Logo.
 - Der Inhalt erscheint, ohne auf das 3D-Modell zu warten (gemessen mit Kompression, 390 px Breite: 4G ca. 1,5 s, langsames 4G mit schwacher CPU ca. 2,7 s, 3G ca. 4,4 s). Der Schwan blendet weich ein, sobald er fertig ist.
 - Auf Handys im Querformat stehen Hero und Tagesablauf so, dass nichts unter dem Bildrand verschwindet.
+- Der Start blockiert das Handy nicht: Shader werden im Hintergrund kompiliert (`compileAsync`), die Scroll-Szenen unterhalb des ersten Bildschirms werden nacheinander mit Pausen eingerichtet. Bei vierfach gedrosselter CPU sank die Blockierzeit dadurch von ca. 4,9 s auf unter 1 s.
 - Zum Testen lässt sich die Stufe erzwingen: `?gfx=0` (voll), `?gfx=1` (sparsam), `?gfx=2` (Standbild).
 
 ## Datenschutz-Technik
@@ -82,7 +93,7 @@ Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eige
    - Raumnamen (Wohnstube, Wohlfühlecke) und kurze Raumtexte,
      besonders die Details, die nur aus den Fotos abgeleitet sind: Eingang „ebenerdig“, Betten im Ruheraum, Aquarium in der Wohlfühlecke, Mithelfen in der Küche,
    - „Hilfe beim Ein- und Aussteigen“ beim Fahrdienst.
-6. **Domain**: Nach dem Umzug `og:image`, `canonical` und `sitemap.xml` prüfen (zeigen auf `https://www.reutershaeger-tagespflege.de/`).
+6. **Domain**: `canonical` und `sitemap.xml` zeigen schon auf `https://www.reutershaeger-tagespflege.de/`. `og:image` und `og:url` zeigen für die Vorschau beim Teilen noch auf die Demo bei GitHub Pages. Beim Umzug auf die Domain umstellen.
 7. **FAQ ändern**: Die Fragen stehen zusätzlich als strukturierte Daten (`FAQPage`, JSON-LD) im `<head>` von `index.html`. Bei Änderungen beide Stellen anpassen.
 8. **Öffnungsstatus**: Im Kontakt steht live „Jetzt geöffnet“ / „Geschlossen“ (Mo–Fr 8–16 Uhr, Ortszeit Rostock, gesetzliche Feiertage M-V inkl. Frauentag). Betriebsferien oder Brückentage kennt die Seite nicht. Wenn es solche gibt, Funktion `updateOpen` in `js/main.js` ergänzen oder den Status ausblenden.
 9. **Pflegekassen-Beträge**: Stand 2026 (gültig seit 01.01.2025, nächste Anpassung voraussichtlich 2028). Bei Gesetzesänderungen `BUDGET` in `js/main.js` und den Text im Abschnitt Kosten anpassen.
