@@ -108,14 +108,34 @@ def logo():
 
 
 def og():
-    """Vorschaubild für Messenger/Suchmaschinen, 1200x630."""
-    im = ImageOps.exif_transpose(Image.open(RAW / "home.jpg")).convert("RGB")
-    im = ImageOps.fit(warm(im), (1200, 630), Image.LANCZOS, centering=(0.5, 0.55))
-    shade = Image.new("RGB", im.size, (24, 52, 40))
-    mask = Image.linear_gradient("L").rotate(90).resize(im.size)
-    mask = mask.point(lambda v: int(v * 0.75))
-    im = Image.composite(shade, im, mask)
-    im.save(OUT / "og.jpg", quality=86)
+    """Vorschaubild für Messenger/Suchmaschinen, 1200x630: Logo + Titel, ohne Gästefotos."""
+    from PIL import ImageDraw, ImageFont
+    W, H = 1200, 630
+    paper, green, deep, muted, clay = (246, 240, 228), (44, 106, 83), (27, 69, 54), (79, 93, 85), (160, 82, 45)
+    im = Image.new("RGB", (W, H), paper)
+    d = ImageDraw.Draw(im)
+    # weicher Teich unten rechts
+    pond = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(pond).ellipse((560, 380, 1500, 860), fill=255)
+    pond = pond.filter(ImageFilter.GaussianBlur(60))
+    im = Image.composite(Image.new("RGB", (W, H), (219, 230, 220)), im, pond)
+    d = ImageDraw.Draw(im)
+    swan = Image.open(OUT / "swan-logo.png").convert("RGBA")
+    swan = swan.resize((360, round(swan.height * 360 / swan.width)), Image.LANCZOS)
+    im.paste(swan, (W - 360 - 70, H - swan.height - 150), swan)
+    def serif(size, italic=False):
+        f = ImageFont.truetype(str(ROOT / "fonts" / ("fraunces-i.woff2" if italic else "fraunces.woff2")), size)
+        f.set_variation_by_axes([144, 400])  # opsz, wght – wie auf der Website (Gewicht 400)
+        return f
+    sans = lambda s, bold=False: ImageFont.truetype(str(ROOT / "fonts" / ("atkinson-700.woff2" if bold else "atkinson-400.woff2")), s)
+    d.line((80, 112, 130, 112), fill=green, width=3)
+    d.text((148, 112), "TAGESPFLEGE IN ROSTOCK-REUTERSHAGEN", font=sans(24, True), fill=green, anchor="lm")
+    d.text((76, 170), "Tagsüber in", font=serif(104), fill=(19, 40, 31))
+    d.text((76, 280), "guten Händen.", font=serif(104, True), fill=green)
+    d.text((80, 452), "Mo–Fr 8–16 Uhr · Hol- und Bringdienst", font=sans(30), fill=muted)
+    d.text((80, 500), "0381 29461204", font=sans(34, True), fill=deep)
+    d.text((80, 560), "Reutershäger Tagespflege · Goerdelerstraße 18a", font=sans(24), fill=muted)
+    im.save(OUT / "og.jpg", quality=88)
     print("og ok")
 
 
