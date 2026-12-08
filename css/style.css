@@ -667,3 +667,12 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (max-width: 520px) {
   .to-top { width: 2.9rem; height: 2.9rem; right: .85rem; bottom: .85rem; }
 }
+
+/* sanfter Seitenwechsel Startseite <-> Impressum/Datenschutz (Chrome/Edge/Safari 18+, sonst normal) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vtOut .35s ease both; }
+  ::view-transition-new(root) { animation: vtIn .45s ease both; }
+  @keyframes vtOut { to { opacity: 0; transform: translateY(-12px); } }
+  @keyframes vtIn { from { opacity: 0; transform: translateY(16px); } }
+}
