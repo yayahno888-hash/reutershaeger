@@ -386,6 +386,20 @@
     gsap.from(svg, { scale: 0.6, rotate: -12, opacity: 0, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: svg, start: 'top 92%' } });
   });
 
+  /* ---------- Schritte: Linie verbindet die Nummern ---------- */
+  var stepLine = $('.steps__line path');
+  if (stepLine && stepLine.getTotalLength) {
+    var sl = stepLine.getTotalLength();
+    gsap.fromTo(stepLine, { strokeDasharray: sl, strokeDashoffset: sl }, {
+      strokeDashoffset: 0, ease: 'none',
+      scrollTrigger: { trigger: '.steps__track', start: 'top 80%', end: 'top 35%', scrub: true }
+    });
+  }
+  gsap.from('.step__num', {
+    scale: 0.4, opacity: 0, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.18,
+    scrollTrigger: { trigger: '.steps__track', start: 'top 78%' }
+  });
+
   /* ---------- Kosten: Karte schwebt ein ---------- */
   gsap.from('.calc', { y: 80, rotate: 2, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.costs', start: 'top 60%' } });
 

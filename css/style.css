@@ -353,6 +353,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .calc__bar span { display: block; height: 100%; width: 35%; background: linear-gradient(90deg, var(--green), #4f9a7c); border-radius: inherit; transition: width .8s var(--ease); }
 .calc__fine { font-size: .85rem; color: var(--muted); }
 
+/* So geht es los */
+.steps { padding: clamp(6rem, 14vh, 9rem) 0 0; }
+.steps .wrap { position: relative; }
+.steps__track { position: relative; margin-top: 3rem; }
+.steps__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); position: relative; z-index: 1; }
+.step__num {
+  display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%;
+  background: var(--cream); border: 2px solid var(--green); color: var(--green-deep);
+  font-family: var(--serif); font-size: 1.9rem; margin-bottom: 1.25rem;
+}
+.step h3 { font-family: var(--serif); font-size: 1.7rem; margin-bottom: .5rem; }
+.step p { color: var(--muted); }
+.step a { color: var(--green-deep); font-weight: 700; white-space: nowrap; }
+.steps__line { position: absolute; left: 2rem; right: 0; top: 2.125rem; width: calc(100% - 2rem); height: 3rem; transform: translateY(-50%); fill: none; stroke: var(--sage); stroke-width: 2; overflow: visible; }
+.steps__line path { vector-effect: non-scaling-stroke; }
+
 /* ---------- 10  Team & Ausflüge ---------- */
 .team { padding: clamp(6rem, 14vh, 10rem) 0; }
 .team__head { max-width: 40rem; margin-bottom: 3rem; }
@@ -527,6 +543,12 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .slot { width: 78vw; }
   .outings__photos { aspect-ratio: 1 / 1; }
   .footer__grid { grid-template-columns: 1fr; }
+  .steps__list { grid-template-columns: 1fr; }
+  .steps__line { display: none; }
+  .steps__list { gap: 1.75rem; }
+  .step { display: grid; grid-template-columns: 3.25rem 1fr; column-gap: 1.1rem; align-items: start; }
+  .step__num { width: 3.25rem; height: 3.25rem; font-size: 1.45rem; margin: 0; grid-row: span 2; }
+  .step h3 { font-size: 1.45rem; margin: .45rem 0 .35rem; }
 }
 @media (max-width: 520px) {
   :root { --pad: 1.1rem; }

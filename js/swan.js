@@ -83,7 +83,19 @@
       p.setXYZ(i, X, Y, Z);
     }
     body.computeVertexNormals();
-    var bodyMesh = new THREE.Mesh(body, feather);
+    // Farbverlauf: zur Wasserlinie hin leicht grünlich-dunkler (Licht vom Wasser, Kontaktschatten)
+    var cols = new Float32Array(p.count * 3);
+    for (var ci = 0; ci < p.count; ci++) {
+      var wy = p.getY(ci) + 0.14;
+      var k = smooth(-0.02, 0.42, wy);
+      cols[ci * 3] = lerp(0.70, 1, k);
+      cols[ci * 3 + 1] = lerp(0.78, 1, k);
+      cols[ci * 3 + 2] = lerp(0.74, 1, k);
+    }
+    body.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    var bodyMat = feather.clone();
+    bodyMat.vertexColors = true;
+    var bodyMesh = new THREE.Mesh(body, bodyMat);
     bodyMesh.position.y = 0.14;
     swan.add(bodyMesh);
 
@@ -309,6 +321,7 @@
     'uniform sampler2D uRefl;',
     'uniform mat4 uReflMat;',
     'uniform vec2 uSwan;',
+    'uniform vec2 uSwanDir;',
     'uniform vec3 uCam;',
     'uniform vec3 uDeep;',
     'uniform vec3 uShallow;',
@@ -346,6 +359,11 @@
     '  float spec = pow(max(dot(n, h), 0.0), 220.0);',
     '  col += vec3(1.0, 0.92, 0.75) * spec * 1.4 * calm;',
     '  col += vec3(0.06) * smoothstep(0.25, 0.9, ring) * calm;',
+    '  // Kontakt am Schwan: weicher Schatten + feine helle Kante (elliptisch, dreht mit)',
+    '  vec2 sd = vec2(dot(dv, uSwanDir), dot(dv, vec2(-uSwanDir.y, uSwanDir.x)));',
+    '  float e = length(vec2(sd.x / 1.45, sd.y / 0.74));',
+    '  col *= 1.0 - 0.16 * exp(-pow(max(e - 1.0, 0.0) * 3.0, 2.0)) * step(0.85, e);',
+    '  col += vec3(0.07) * exp(-pow((e - 1.04) * 14.0, 2.0));',
     '  // zum Horizont weich ausblenden',
     '  col = mix(col, uHorizon, smoothstep(14.0, 55.0, dist));',
     '  gl_FragColor = vec4(col, 1.0);',
@@ -399,6 +417,7 @@
         uRefl: { value: rt.texture },
         uReflMat: { value: new THREE.Matrix4() },
         uSwan: { value: new THREE.Vector2() },
+        uSwanDir: { value: new THREE.Vector2(1, 0) },
         uCam: { value: new THREE.Vector3() },
         uDeep: { value: new THREE.Color(0x9dbdb3) },
         uShallow: { value: new THREE.Color(0xcfdcd1) },
@@ -451,6 +470,7 @@
       swan.rotation.z = Math.sin(t * 0.9) * 0.012;
       swanParts.head.rotation.y = Math.sin(t * 0.37) * 0.12;
       waterMat.uniforms.uSwan.value.set(sx, sz);
+      waterMat.uniforms.uSwanDir.value.set(Math.cos(swan.rotation.y), -Math.sin(swan.rotation.y));
 
       // Maus-Parallaxe (weich nachgezogen)
       state.sx += (state.px - state.sx) * Math.min(1, dt * 3 || 1);
