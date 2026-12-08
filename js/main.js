@@ -210,14 +210,16 @@
       }
       plusEl.innerHTML = '+ 131&nbsp;€ Entlastungsbetrag für den Eigenanteil';
       barEl.style.width = (val / BUDGET[5] * 100).toFixed(1) + '%';
+      if (countTw) countTw.kill();
       if (animate && MOTION) {
-        var o = { v: shown };
-        gsap.to(o, { v: val, duration: 0.9, ease: 'power3.out', onUpdate: function () { amountEl.textContent = fmt(o.v); } });
+        counter.v = shown;
+        countTw = gsap.to(counter, { v: val, duration: 0.9, ease: 'power3.out', onUpdate: function () { shown = counter.v; amountEl.textContent = fmt(counter.v); } });
       } else {
         amountEl.textContent = fmt(val);
+        shown = val;
       }
-      shown = val;
     };
+    var counter = { v: 0 }, countTw = null;
     $$('[data-grade]', calc).forEach(function (b) {
       b.addEventListener('click', function () { setGrade(+b.dataset.grade, true); });
       b.addEventListener('keydown', function (e) {
@@ -229,6 +231,25 @@
       });
     });
     setGrade(2, false);
+    // beim ersten Erscheinen von 0 hochzählen (nur mit Animationen, und nur wenn noch nichts gewählt wurde)
+    if (MOTION) {
+      var touched = false;
+      calc.addEventListener('click', function () { touched = true; }, true);
+      calc.addEventListener('keydown', function () { touched = true; }, true);
+      shown = 0; amountEl.textContent = '0';
+      ScrollTrigger.create({
+        trigger: calc, start: 'top 75%', once: true,
+        onEnter: function () {
+          if (touched) return;
+          counter.v = 0;
+          countTw = gsap.to(counter, { v: BUDGET[2], duration: 1.4, ease: 'power3.out', onUpdate: function () { shown = counter.v; amountEl.textContent = fmt(counter.v); } });
+        }
+      });
+      // Druck vor dem Hochzählen: richtigen Betrag zeigen
+      window.addEventListener('beforeprint', function () {
+        if (!touched && amountEl.isConnected) { if (countTw) countTw.kill(); shown = BUDGET[2]; amountEl.textContent = fmt(BUDGET[2]); }
+      });
+    }
   }
 
   /* ---------- 3D-Schwan ---------- */
