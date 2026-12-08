@@ -324,41 +324,8 @@
   // Wenn das CSS-Sicherheitsnetz den Loader ausblendet, sofort das Hero-Intro starten
   if (loader) loader.addEventListener('animationstart', function (e) { if (e.animationName === 'loader-out') hideLoader(); });
 
-  /* ========== ab hier nur mit Animationen ========== */
-  if (!MOTION) {
-    staticLayout();
-    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
-    return;
-  }
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  // Gepinnte Szenen: nach dem Neuladen oben beginnen (außer bei Ankerlinks)
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (!location.hash) window.scrollTo(0, 0);
-
-  if (window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
-    lenis.on('scroll', function (e) { ScrollTrigger.update(); onScroll(e.scroll); });
-    gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-    gsap.ticker.lagSmoothing(0);
-  } else {
-    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
-  }
-
-  // Startzustand Hero (bis der Loader weg ist)
-  if (!late) gsap.set('.hero__title .line > span', { yPercent: 110 });
-  // Riesenschrift in Buchstaben zerlegen: sie tauchen aus dem Teich auf und versinken beim Scrollen wieder
-  // (die Wasserfläche der 3D-Szene liegt davor und verdeckt alles unterhalb der Horizontlinie)
-  var giantChars = [];
-  $$('.hero__giant > span').forEach(function (word) {
-    var txt = word.textContent; word.textContent = '';
-    txt.split('').forEach(function (ch) {
-      var c = document.createElement('span'); c.className = 'ch'; c.textContent = ch;
-      word.appendChild(c); giantChars.push(c);
-    });
-  });
-  // Die Riesenschrift steht ganz über der Horizontlinie (auch die Unterlängen von g und p).
+  // Die Riesenschrift steht ganz über der Horizontlinie (auch die Unterlängen von g und p) –
+  // auch ohne Animationen, denn die Wasserfläche liegt immer vor ihr.
   // swan.js meldet, wo der Horizont liegt; wir messen die echte Schrift und schieben sie notfalls höher.
   var giant = $('.hero__giant'), horizonY = 0, measureCtx = null;
   function fitGiant() {
@@ -393,6 +360,41 @@
   window.addEventListener('swan:horizon', function (e) { horizonY = e.detail; fitGiant(); });
   if (window.swanHorizon) { horizonY = window.swanHorizon; fitGiant(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGiant);
+
+  /* ========== ab hier nur mit Animationen ========== */
+  if (!MOTION) {
+    staticLayout();
+    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Gepinnte Szenen: nach dem Neuladen oben beginnen (außer bei Ankerlinks)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) window.scrollTo(0, 0);
+
+  if (window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+    lenis.on('scroll', function (e) { ScrollTrigger.update(); onScroll(e.scroll); });
+    gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
+  }
+
+  // Startzustand Hero (bis der Loader weg ist)
+  if (!late) gsap.set('.hero__title .line > span', { yPercent: 110 });
+  // Riesenschrift in Buchstaben zerlegen: sie tauchen aus dem Teich auf und versinken beim Scrollen wieder
+  // (die Wasserfläche der 3D-Szene liegt davor und verdeckt alles unterhalb der Horizontlinie)
+  var giantChars = [];
+  $$('.hero__giant > span').forEach(function (word) {
+    var txt = word.textContent; word.textContent = '';
+    txt.split('').forEach(function (ch) {
+      var c = document.createElement('span'); c.className = 'ch'; c.textContent = ch;
+      word.appendChild(c); giantChars.push(c);
+    });
+  });
 
   if (!late) {
     gsap.set(giantChars, { yPercent: 115, opacity: 0 });
