@@ -74,4 +74,5 @@ Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eige
    - „Hilfe beim Ein- und Aussteigen“ beim Fahrdienst.
 6. **Domain**: Nach dem Umzug `og:image`, `canonical` und `sitemap.xml` prüfen (zeigen auf `https://www.reutershaeger-tagespflege.de/`).
 7. **FAQ ändern**: Die Fragen stehen zusätzlich als strukturierte Daten (`FAQPage`, JSON-LD) im `<head>` von `index.html`. Bei Änderungen beide Stellen anpassen.
-8. **Pflegekassen-Beträge**: Stand 2026 (gültig seit 01.01.2025, nächste Anpassung voraussichtlich 2028). Bei Gesetzesänderungen `BUDGET` in `js/main.js` und den Text im Abschnitt Kosten anpassen.
+8. **Öffnungsstatus**: Im Kontakt steht live „Jetzt geöffnet“ / „Geschlossen“ (Mo–Fr 8–16 Uhr, Ortszeit Rostock, gesetzliche Feiertage M-V inkl. Frauentag). Betriebsferien oder Brückentage kennt die Seite nicht. Wenn es solche gibt, Funktion `updateOpen` in `js/main.js` ergänzen oder den Status ausblenden.
+9. **Pflegekassen-Beträge**: Stand 2026 (gültig seit 01.01.2025, nächste Anpassung voraussichtlich 2028). Bei Gesetzesänderungen `BUDGET` in `js/main.js` und den Text im Abschnitt Kosten anpassen.

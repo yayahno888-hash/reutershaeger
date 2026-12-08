@@ -109,6 +109,43 @@
     toTopCheck();
   }
 
+  /* ---------- Öffnungsstatus (Ortszeit Rostock, Feiertage M-V) ---------- */
+  var openEl = $('[data-open-status]');
+  if (openEl && window.Intl) {
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var easter = function (y) { // Gauß/Anonymous Gregorian
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1));
+    };
+    var holidays = function (y) {
+      var e = easter(y), off = function (n) { var d = new Date(e); d.setUTCDate(d.getUTCDate() + n); return pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); };
+      // Neujahr, Frauentag (M-V seit 2023), Karfreitag, Ostermontag, 1. Mai, Himmelfahrt, Pfingstmontag,
+      // Tag der Dt. Einheit, Reformationstag, 1./2. Weihnachtstag
+      return ['01-01', '03-08', off(-2), off(1), '05-01', off(39), off(50), '10-03', '10-31', '12-25', '12-26'];
+    };
+    var berlinNow = function () {
+      var parts = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      return { y: +parts.year, md: parts.month + '-' + parts.day, wd: parts.weekday, min: (+parts.hour) * 60 + (+parts.minute) };
+    };
+    var updateOpen = function () {
+      var n = berlinNow();
+      var workday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(n.wd) > -1 && holidays(n.y).indexOf(n.md) < 0;
+      var open = workday && n.min >= 480 && n.min < 960;
+      var txt;
+      if (open) txt = 'Jetzt geöffnet – rufen Sie gern an';
+      else if (workday && n.min < 480) txt = 'Geschlossen – heute ab 8 Uhr erreichbar';
+      else txt = 'Gerade geschlossen – am nächsten Werktag ab 8 Uhr erreichbar';
+      openEl.textContent = txt;
+      openEl.classList.toggle('is-open', open);
+      openEl.hidden = false;
+    };
+    try { updateOpen(); setInterval(updateOpen, 60000); } catch (err) { openEl.hidden = true; }
+  }
+
   /* ---------- FAQ: weich auf- und zuklappen ---------- */
   $$('.faq__list details').forEach(function (d) {
     var sum = $('summary', d), body = $('summary + div', d);
