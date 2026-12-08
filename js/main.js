@@ -1,0 +1,403 @@
+/* Reutershäger Tagespflege – Interaktion & Scroll-Animationen
+   Abschnitte: Einstellungen · Header/Navigation · Loader & Hero · Willkommen ·
+   Räume-Durchflug · Ein Tag bei uns · Leistungen · Kosten-Rechner · Kleinkram
+*/
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionOff = root.classList.contains('motion-off');
+  var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  var MOTION = !prefersReduced && !motionOff && !!gsap && !!ScrollTrigger;
+  if (MOTION) root.classList.add('motion');
+
+  var lenis = null;
+  var swan = null;
+
+  /* ---------- Einstellungen: Schriftgröße & Bewegung ---------- */
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  var fontBtn = $('[data-font-toggle]');
+  function syncFontBtn() { fontBtn && fontBtn.setAttribute('aria-pressed', root.classList.contains('font-large') ? 'true' : 'false'); }
+  syncFontBtn();
+  fontBtn && fontBtn.addEventListener('click', function () {
+    var on = root.classList.toggle('font-large');
+    store('rtp-font', on ? 'large' : null);
+    syncFontBtn();
+    if (ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 60);
+  });
+
+  var motionBtn = $('[data-motion-toggle]');
+  if (motionBtn) {
+    var isOff = motionOff || prefersReduced;
+    motionBtn.setAttribute('aria-pressed', isOff ? 'true' : 'false');
+    motionBtn.textContent = isOff ? 'Animationen einschalten' : 'Animationen reduzieren';
+    if (prefersReduced && !motionOff) motionBtn.hidden = true; // Systemeinstellung hat Vorrang
+    motionBtn.addEventListener('click', function () {
+      store('rtp-motion', motionOff ? null : 'off');
+      window.location.reload();
+    });
+  }
+
+  var year = $('[data-year]');
+  if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- Header & Navigation ---------- */
+  var header = $('[data-header]');
+  var burger = $('[data-burger]');
+  var nav = $('#nav');
+  var lastY = 0;
+
+  function onScroll(y) {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', y > 40);
+    var menuOpen = nav && nav.classList.contains('is-open');
+    header.classList.toggle('is-hidden', !menuOpen && y > 500 && y > lastY + 4);
+    if (y < lastY - 4 || y < 500) header.classList.remove('is-hidden');
+    lastY = y;
+  }
+
+  function setMenu(open) {
+    if (!nav || !burger) return;
+    nav.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (lenis) open ? lenis.stop() : lenis.start();
+  }
+  burger && burger.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  // Ankerlinks: weich scrollen, Menü schließen
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href');
+      if (id.length < 2) return;
+      var el = $(id);
+      if (!el) return;
+      e.preventDefault();
+      setMenu(false);
+      var offset = id === '#top' ? 0 : -(header ? header.offsetHeight : 0) + 1;
+      if (lenis) lenis.scrollTo(el, { offset: offset, duration: 1.4 });
+      else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: prefersReduced ? 'auto' : 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', id);
+      // Fokus für Tastatur/Screenreader auf das Ziel setzen
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    });
+  });
+
+  /* ---------- Kosten-Rechner ---------- */
+  // Leistungsbeträge Tages-/Nachtpflege § 41 SGB XI, Stand 01.01.2025
+  var BUDGET = { 1: 0, 2: 721, 3: 1357, 4: 1685, 5: 2085 };
+  var calc = $('[data-calc]');
+  if (calc) {
+    var amountEl = $('[data-amount]', calc), plusEl = $('[data-plus]', calc), barEl = $('[data-bar]', calc);
+    var amountWrap = amountEl.parentNode;
+    var shown = 721;
+    var fmt = function (n) { return Math.round(n).toLocaleString('de-DE'); };
+    var setGrade = function (g, animate) {
+      $$('[data-grade]', calc).forEach(function (b) { b.setAttribute('aria-checked', b.dataset.grade === String(g) ? 'true' : 'false'); });
+      var val = BUDGET[g];
+      if (g === 1) {
+        amountWrap.classList.add('is-text');
+        amountWrap.innerHTML = 'Noch kein eigenes Tagespflege-Budget';
+        plusEl.innerHTML = 'Den Entlastungsbetrag von 131&nbsp;€ im Monat können Sie trotzdem für die Tagespflege einsetzen.';
+        barEl.style.width = '6%';
+        shown = 0;
+        return;
+      }
+      if (amountWrap.classList.contains('is-text')) {
+        amountWrap.classList.remove('is-text');
+        amountWrap.innerHTML = '<span data-amount>0</span>&nbsp;€';
+        amountEl = $('[data-amount]', amountWrap);
+      }
+      plusEl.innerHTML = '+ 131&nbsp;€ Entlastungsbetrag für den Eigenanteil';
+      barEl.style.width = (val / BUDGET[5] * 100).toFixed(1) + '%';
+      if (animate && MOTION) {
+        var o = { v: shown };
+        gsap.to(o, { v: val, duration: 0.9, ease: 'power3.out', onUpdate: function () { amountEl.textContent = fmt(o.v); } });
+      } else {
+        amountEl.textContent = fmt(val);
+      }
+      shown = val;
+    };
+    $$('[data-grade]', calc).forEach(function (b) {
+      b.addEventListener('click', function () { setGrade(+b.dataset.grade, true); });
+      b.addEventListener('keydown', function (e) {
+        // Pfeiltasten wie bei einer Radiogruppe
+        var g = +b.dataset.grade, n = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = g === 5 ? 1 : g + 1;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = g === 1 ? 5 : g - 1;
+        if (n) { e.preventDefault(); setGrade(n, true); $('[data-grade="' + n + '"]', calc).focus(); }
+      });
+    });
+    setGrade(2, false);
+  }
+
+  /* ---------- 3D-Schwan ---------- */
+  var canvas = $('.hero__canvas');
+  var swanReady = canvas && window.SwanScene
+    ? window.SwanScene.init(canvas).then(function (s) {
+        swan = s;
+        if (!s) root.classList.add('no-webgl');
+        return s;
+      })
+    : Promise.resolve(null).then(function () { root.classList.add('no-webgl'); });
+
+  if (canvas && !prefersReduced) {
+    window.addEventListener('pointermove', function (e) {
+      if (!swan) return;
+      swan.setPointer(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
+    }, { passive: true });
+  }
+
+  /* ---------- Loader ---------- */
+  var loader = $('.loader');
+  function hideLoader() {
+    if (!loader || loader.classList.contains('is-done')) return;
+    loader.classList.add('is-done');
+    if (MOTION) {
+      gsap.to(loader, { yPercent: -100, duration: 0.9, ease: 'power3.inOut', onComplete: function () { loader.remove(); } });
+      heroIntro();
+    } else {
+      loader.remove();
+    }
+  }
+  var minTime = new Promise(function (r) { setTimeout(r, MOTION ? 1100 : 0); });
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.all([minTime, fonts, swanReady]).then(hideLoader, hideLoader);
+  setTimeout(hideLoader, 3500); // Sicherheitsnetz
+
+  /* ========== ab hier nur mit Animationen ========== */
+  if (!MOTION) {
+    staticLayout();
+    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+    lenis.on('scroll', function (e) { ScrollTrigger.update(); onScroll(e.scroll); });
+    gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
+  }
+
+  // Startzustand Hero (bis der Loader weg ist)
+  gsap.set('.hero__title .line > span', { yPercent: 110 });
+  gsap.set('.hero__giant span', { yPercent: 60, opacity: 0 });
+  gsap.set(['.hero__lead', '.hero__actions', '.hero__facts li', '.hero__content .eyebrow'], { y: 24, opacity: 0 });
+
+  function heroIntro() {
+    var tl = gsap.timeline({ delay: 0.35, defaults: { ease: 'power4.out' } });
+    tl.to('.hero__giant span', { yPercent: 0, opacity: 1, duration: 1.6, stagger: 0.12 })
+      .to('.hero__content .eyebrow', { y: 0, opacity: 1, duration: 0.9 }, 0.35)
+      .to('.hero__title .line > span', { yPercent: 0, duration: 1.2, stagger: 0.1 }, 0.4)
+      .to(['.hero__lead', '.hero__actions'], { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.7)
+      .to('.hero__facts li', { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.85);
+  }
+
+  /* ---------- Hero: gepinnt, Kamera fliegt um den Schwan ---------- */
+  var heroTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '.hero', start: 'top top', end: '+=110%', pin: '.hero__stage', scrub: true,
+      onUpdate: function (self) { if (swan) swan.setProgress(self.progress); }
+    }
+  });
+  heroTl
+    .to('.hero__giant', { yPercent: -35, scale: 1.18, opacity: 0, ease: 'none', duration: 1 }, 0)
+    .to('.hero__content', { y: -80, opacity: 0, ease: 'none', duration: 0.6 }, 0.05)
+    .to(['.hero__facts', '.hero__scroll'], { opacity: 0, ease: 'none', duration: 0.3 }, 0);
+
+  /* ---------- Willkommen: Wörter leuchten nacheinander auf ---------- */
+  $$('[data-words]').forEach(function (el) {
+    splitWords(el);
+    gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
+      opacity: 1, stagger: 0.05, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true }
+    });
+  });
+
+  function splitWords(el) {
+    var walk = function (node) {
+      $$('*', node); // noop für ältere Browser
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s);
+          });
+          n.parentNode.replaceChild(frag, n);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+  }
+
+  /* ---------- Einblenden beim Scrollen ---------- */
+  ScrollTrigger.batch('[data-reveal]', {
+    start: 'top 88%',
+    onEnter: function (els) { gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, overwrite: true }); }
+  });
+  $$('.h2').forEach(function (h) {
+    gsap.from(h, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
+  });
+
+  /* ---------- Räume: Durchflug wie durch Türen ---------- */
+  var frames = $$('[data-room]');
+  var labels = $$('[data-room-label]');
+  if (frames.length) {
+    var DOOR_CLOSED = 'inset(46% 41% 0% 41% round 999px 999px 0px 0px)';
+    var DOOR_OPEN = 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)';
+    frames.forEach(function (f, i) {
+      gsap.set(f, { zIndex: i + 1, clipPath: i === 0 ? DOOR_OPEN : DOOR_CLOSED });
+    });
+    gsap.set(labels, { autoAlpha: 0, y: 40 });
+    gsap.set(labels[0], { autoAlpha: 1, y: 0 });
+
+    // Einflug in den ersten Raum
+    gsap.fromTo($('img', frames[0]), { scale: 1.3 }, {
+      scale: 1, ease: 'none',
+      scrollTrigger: { trigger: '.rooms', start: 'top bottom', end: 'top top', scrub: true }
+    });
+    gsap.from(labels[0], { autoAlpha: 0, y: 60, duration: 1, scrollTrigger: { trigger: '.rooms', start: 'top 40%' } });
+
+    var roomsTl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.1; },
+        pin: '.rooms__pin', scrub: 0.6, anticipatePin: 1,
+        onUpdate: function (self) { gsap.set('.rooms__progress span', { scaleY: self.progress }); }
+      }
+    });
+    for (var i = 1; i < frames.length; i++) {
+      var at = i - 1;
+      roomsTl
+        .to($('img', frames[i - 1]), { scale: 1.35, duration: 1 }, at)          // auf die Tür zugehen
+        .fromTo(frames[i], { clipPath: DOOR_CLOSED }, { clipPath: DOOR_OPEN, duration: 0.85, ease: 'power2.inOut' }, at + 0.1)
+        .fromTo($('img', frames[i]), { scale: 1.45 }, { scale: 1, duration: 1 }, at + 0.1)
+        .to(labels[i - 1], { autoAlpha: 0, y: -40, duration: 0.3 }, at + 0.05)
+        .to(labels[i], { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.6);
+    }
+    roomsTl.to({}, { duration: 0.3 }); // kurz stehen bleiben am Ende
+  }
+
+  /* ---------- Ein Tag bei uns: horizontale Zeitleiste mit Sonnenbogen ---------- */
+  var track = $('.day__track');
+  if (track) {
+    var arcPath = $('.day__arc-fg');
+    var arcLen = arcPath.getTotalLength();
+    arcPath.style.strokeDasharray = arcLen;
+    arcPath.style.strokeDashoffset = arcLen;
+    var sunEl = $('.day__sun'), clockEl = $('.day__clock'), sky = $('.day__sky');
+
+    var placeSun = function (p) {
+      var pt = arcPath.getPointAtLength(arcLen * p);
+      var w = sky.clientWidth, h = sky.clientHeight;
+      gsap.set(sunEl, { x: pt.x / 1000 * w, y: pt.y / 220 * h });
+      arcPath.style.strokeDashoffset = arcLen * (1 - p);
+      var minutes = 8 * 60 + Math.round(p * 8 * 60 / 15) * 15;
+      clockEl.textContent = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+    };
+    placeSun(0);
+
+    var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
+    gsap.to(track, {
+      x: function () { return -dist(); }, ease: 'none',
+      scrollTrigger: {
+        trigger: '.day', start: 'top top', end: function () { return '+=' + Math.max(dist(), window.innerHeight); },
+        pin: '.day__pin', scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+        onUpdate: function (self) { placeSun(self.progress); },
+        onRefresh: function (self) { placeSun(self.progress); }
+      }
+    });
+    // Karten leicht versetzt
+    $$('.slot', track).forEach(function (s, i) { gsap.set(s, { y: i % 2 ? 28 : 0 }); });
+  }
+
+  /* ---------- Leistungen: Hausskizze zeichnet sich ---------- */
+  $$('[data-draw] path').forEach(function (p) {
+    var len = p.getTotalLength ? p.getTotalLength() : 600;
+    if (p.classList.contains('thin')) return;
+    gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
+      strokeDashoffset: 0, ease: 'none',
+      scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'center 50%', scrub: true }
+    });
+  });
+  gsap.fromTo('.services__slant', { xPercent: 30 }, {
+    xPercent: 0, ease: 'none',
+    scrollTrigger: { trigger: '.services', start: 'top bottom', end: 'top 20%', scrub: true }
+  });
+  $$('.svc-group li svg').forEach(function (svg) {
+    gsap.from(svg, { scale: 0.6, rotate: -12, opacity: 0, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: svg, start: 'top 92%' } });
+  });
+
+  /* ---------- Kosten: Karte schwebt ein ---------- */
+  gsap.from('.calc', { y: 80, rotate: 2, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.costs', start: 'top 60%' } });
+
+  /* ---------- Parallaxe ---------- */
+  $$('[data-parallax]').forEach(function (el) {
+    var k = parseFloat(el.dataset.parallax) || 0.1;
+    gsap.fromTo(el, { yPercent: -k * 100 }, {
+      yPercent: k * 100, ease: 'none',
+      scrollTrigger: { trigger: el.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+  });
+  gsap.fromTo('.contact__bg img', { scale: 1.2, yPercent: -6 }, {
+    scale: 1, yPercent: 6, ease: 'none',
+    scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true }
+  });
+
+  /* ---------- Marquee: Richtung folgt dem Scrollen ---------- */
+  var mq = $('.marquee__row');
+  if (mq) {
+    mq.style.animation = 'none';
+    var mx = 0, dir = 1, speed = 0;
+    gsap.ticker.add(function (t, dt) {
+      var v = lenis ? lenis.velocity : 0;
+      if (v) dir = v > 0 ? 1 : -1;
+      speed += ((0.035 + Math.min(Math.abs(v), 40) * 0.012) - speed) * 0.08;
+      mx -= dir * speed * dt;
+      var half = mq.scrollWidth / 2;
+      if (mx <= -half) mx += half;
+      if (mx > 0) mx -= half;
+      mq.style.transform = 'translate3d(' + mx + 'px,0,0)';
+    });
+  }
+
+  /* ---------- aktiver Menüpunkt ---------- */
+  $$('.nav a[href^="#"]').forEach(function (a) {
+    var sec = $(a.getAttribute('href'));
+    if (!sec) return;
+    ScrollTrigger.create({
+      trigger: sec, start: 'top 45%', end: 'bottom 45%',
+      onToggle: function (self) { a.classList.toggle('is-active', self.isActive); }
+    });
+  });
+
+  // Bilder laden nach -> Positionen neu berechnen
+  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+
+  /* ---------- statisches Layout ohne Animationen ---------- */
+  function staticLayout() {
+    root.classList.add('static-rooms', 'static-day');
+    var figs = $$('[data-room]'), labs = $$('[data-room-label]');
+    figs.forEach(function (f, i) {
+      if (!labs[i]) return;
+      var cap = document.createElement('figcaption');
+      cap.className = 'room-caption';
+      cap.innerHTML = labs[i].innerHTML;
+      f.appendChild(cap);
+    });
+    $$('.room img').forEach(function (img) { img.loading = 'lazy'; });
+  }
+})();

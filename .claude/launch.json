@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "site", "runtimeExecutable": "py", "runtimeArgs": ["-3.12", "-m", "http.server", "5517", "--bind", "127.0.0.1", "--directory", "C:/Users/yayah/IdeaProjects/reutershaeger"], "port": 5517 }
+  ]
+}
