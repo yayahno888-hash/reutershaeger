@@ -80,7 +80,19 @@
     if (lenis) open ? lenis.stop() : lenis.start();
   }
   burger && burger.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  document.addEventListener('keydown', function (e) {
+    var open = nav && nav.classList.contains('is-open');
+    if (e.key === 'Escape' && open) { setMenu(false); burger && burger.focus(); return; }
+    // offenes Menü: Tab bleibt in der Kopfzeile (Menü, A+, Anrufen, Schließen)
+    if (e.key === 'Tab' && open && header) {
+      var f = $$('a[href], button', header).filter(function (el) { return el.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!header.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   // Ankerlinks: weich scrollen, Menü schließen
   $$('a[href^="#"]').forEach(function (a) {
