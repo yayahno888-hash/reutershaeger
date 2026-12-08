@@ -184,6 +184,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none; user-select: none;
 }
 .hero__giant span { display: inline-block; }
+.hero__giant .ch { will-change: transform; }
 .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__fallback { position: absolute; left: 50%; top: 48%; width: min(36vw, 26rem); height: auto; aspect-ratio: 100/80; transform: translate(-50%, -20%); color: var(--paper); filter: drop-shadow(0 20px 30px rgba(27, 69, 54, .25)); display: none; }
 .no-webgl .hero__fallback { display: block; color: var(--green); }
@@ -222,10 +223,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 6  Willkommen & Räume ---------- */
 .welcome { padding: clamp(6rem, 16vh, 11rem) 0 clamp(5rem, 12vh, 8rem); }
+.welcome .wrap { position: relative; }
+.badge { position: absolute; right: 0; top: -3rem; width: clamp(8rem, 13vw, 11.5rem); aspect-ratio: 1; display: grid; place-items: center; }
+.badge__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.badge__ring text { font-family: var(--sans); font-size: 13.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; fill: var(--green); }
+.badge__swan { width: 44%; height: auto; aspect-ratio: 100 / 80; color: var(--clay); }
+.badge::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: var(--sage-soft); }
+.badge > * { position: relative; }
+.badge__ring { position: absolute; }
 .statement {
   font-family: var(--serif); font-weight: 350;
   font-size: clamp(1.8rem, 3.9vw, 3.4rem); line-height: 1.18; letter-spacing: -.015em;
-  max-width: 22em;
+  max-width: min(22em, calc(100% - clamp(8rem, 13vw, 11.5rem) - 2rem));
 }
 .statement .w { display: inline-block; }
 .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: clamp(3.5rem, 9vh, 6rem); }
@@ -501,8 +510,10 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .brand__mark { width: 2.2rem; height: 1.8rem; }
   .brand__text { font-size: 1rem; }
   .hero__giant { top: 13%; font-size: 29vw; line-height: .78; }
-  .hero__giant span { display: block; }
+  .hero__giant > span { display: block; }
   .hero__facts { display: none; }
+  .badge { width: 6.5rem; top: -4.75rem; }
+  .statement { max-width: none; }
   .hero__content { right: var(--pad); bottom: 2.25rem; }
   .hero__lead { font-size: 1rem; }
   .hero__scroll { display: none; }

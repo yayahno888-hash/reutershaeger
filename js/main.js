@@ -207,12 +207,22 @@
 
   // Startzustand Hero (bis der Loader weg ist)
   gsap.set('.hero__title .line > span', { yPercent: 110 });
-  gsap.set('.hero__giant span', { yPercent: 60, opacity: 0 });
+  // Riesenschrift in Buchstaben zerlegen: sie tauchen aus dem Teich auf und versinken beim Scrollen wieder
+  // (die Wasserfläche der 3D-Szene liegt davor und verdeckt alles unterhalb der Horizontlinie)
+  var giantChars = [];
+  $$('.hero__giant > span').forEach(function (word) {
+    var txt = word.textContent; word.textContent = '';
+    txt.split('').forEach(function (ch) {
+      var c = document.createElement('span'); c.className = 'ch'; c.textContent = ch;
+      word.appendChild(c); giantChars.push(c);
+    });
+  });
+  gsap.set(giantChars, { yPercent: 115, opacity: 0 });
   gsap.set(['.hero__lead', '.hero__actions', '.hero__facts li', '.hero__content .eyebrow'], { y: 24, opacity: 0 });
 
   function heroIntro() {
     var tl = gsap.timeline({ delay: 0.35, defaults: { ease: 'power4.out' } });
-    tl.to('.hero__giant span', { yPercent: 0, opacity: 1, duration: 1.6, stagger: 0.12 })
+    tl.to(giantChars, { yPercent: 0, opacity: 1, duration: 1.8, stagger: { each: 0.06, from: 'center' } })
       .to('.hero__content .eyebrow', { y: 0, opacity: 1, duration: 0.9 }, 0.35)
       .to('.hero__title .line > span', { yPercent: 0, duration: 1.2, stagger: 0.1 }, 0.4)
       .to(['.hero__lead', '.hero__actions'], { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.7)
@@ -227,7 +237,8 @@
     }
   });
   heroTl
-    .to('.hero__giant', { yPercent: -35, scale: 1.18, opacity: 0, ease: 'none', duration: 1 }, 0)
+    .fromTo(giantChars, { yPercent: 0 }, { yPercent: 210, ease: 'power2.in', duration: 0.5, stagger: { each: 0.025, from: 'edges' }, immediateRender: false }, 0)
+    .to('.hero__giant', { opacity: 0, ease: 'none', duration: 0.12 }, 0.6)
     .to('.hero__content', { y: -80, opacity: 0, ease: 'none', duration: 0.6 }, 0.05)
     .to(['.hero__facts', '.hero__scroll'], { opacity: 0, ease: 'none', duration: 0.3 }, 0);
 
@@ -257,6 +268,13 @@
     };
     walk(el);
   }
+
+  // Rundes Siegel dreht sich mit dem Scrollen
+  gsap.to('.badge__ring', {
+    rotate: 200, ease: 'none',
+    scrollTrigger: { trigger: '.welcome', start: 'top bottom', end: 'bottom top', scrub: true }
+  });
+  gsap.from('.badge', { scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.welcome', start: 'top 70%' } });
 
   /* ---------- Einblenden beim Scrollen ---------- */
   ScrollTrigger.batch('[data-reveal]', {
