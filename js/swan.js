@@ -364,14 +364,17 @@
     '  float fres = 0.04 + 0.96*pow(1.0 - max(dot(n, v), 0.0), 4.0);',
     '  vec4 c = uReflMat * vec4(vWorld, 1.0);',
     '  vec2 uv = c.xy / c.w * 0.5 + 0.5;',
-    '  uv += n.xz * 0.045;',
-    '  vec3 refl = pow(texture2D(uRefl, clamp(uv, 0.001, 0.999)).rgb, vec3(1.0/2.2));',
+    '  uv += n.xz * 0.028;',
     '  vec3 water = mix(uDeep, uShallow, smoothstep(2.0, 18.0, dist));',
+    '  vec3 refl = pow(texture2D(uRefl, clamp(uv, 0.002, 0.998)).rgb, vec3(1.0/2.2));',
+    '  // am Rand der Spiegel-Textur weich ins Wasser übergehen (sonst gestreckte Streifen beim Kameraschwenk)',
+    '  float edge = smoothstep(0.0, 0.06, uv.x) * smoothstep(1.0, 0.94, uv.x) * smoothstep(0.0, 0.06, uv.y) * smoothstep(1.0, 0.94, uv.y);',
+    '  refl = mix(water, refl, edge);',
     '  vec3 col = mix(water, refl, 0.5 + 0.4*fres);',
-    '  // Lichtglitzern',
+    '  // Lichtglitzern: breiter und weicher, damit es beim Scrollen nicht flimmert',
     '  vec3 h = normalize(uSun + v);',
-    '  float spec = pow(max(dot(n, h), 0.0), 220.0);',
-    '  col += vec3(1.0, 0.92, 0.75) * spec * 1.4 * calm;',
+    '  float spec = pow(max(dot(n, h), 0.0), 90.0);',
+    '  col += vec3(1.0, 0.92, 0.75) * spec * 0.55 * calm * (1.0 - smoothstep(8.0, 26.0, dist));',
     '  col += vec3(0.06) * smoothstep(0.25, 0.9, ring) * calm;',
     '  col += vec3(0.11) * clamp(dropGlow, -0.6, 1.0) * calm;',
     '  // Kontakt am Schwan: weicher Schatten + feine helle Kante (elliptisch, dreht mit)',
@@ -475,6 +478,7 @@
       renderer.setSize(w, h, false);
       camera.aspect = reflCam.aspect = w / h;
       camera.updateProjectionMatrix();
+      reflCam.updateProjectionMatrix();
       var rs = quality > 0 ? 0.33 : 0.5;
       rt.setSize(Math.round(w * dpr * rs), Math.round(h * dpr * rs));
       render(0);

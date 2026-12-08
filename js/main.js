@@ -373,7 +373,7 @@
       y: function (i, el) { return el.offsetHeight * 2.1; },
       ease: 'power2.in', duration: 0.5, stagger: { each: 0.025, from: 'edges' }, immediateRender: false
     }, 0)
-    .to('.hero__giant', { opacity: 0, ease: 'none', duration: 0.12 }, 0.6)
+    .to('.hero__giant', { opacity: 0, ease: 'none', duration: 0.18 }, 0.22)
     .to('.hero__content', { y: -80, opacity: 0, ease: 'none', duration: 0.6 }, 0.05)
     .to(['.hero__facts', '.hero__scroll'], { opacity: 0, ease: 'none', duration: 0.3 }, 0);
 
