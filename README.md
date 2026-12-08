@@ -71,6 +71,7 @@ Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eige
    - Tagesablauf (Uhrzeiten sind ein Beispiel und als solches gekennzeichnet),
    - FAQ: Kennenlern-Termin, einzelne Wochentage möglich, Frühstück und Kaffee am Nachmittag,
    - Raumnamen (Wohnstube, Wohlfühlecke) und kurze Raumtexte,
+     besonders die Details, die nur aus den Fotos abgeleitet sind: Eingang „ebenerdig“, Betten im Ruheraum, Aquarium in der Wohlfühlecke, Mithelfen in der Küche,
    - „Hilfe beim Ein- und Aussteigen“ beim Fahrdienst.
 6. **Domain**: Nach dem Umzug `og:image`, `canonical` und `sitemap.xml` prüfen (zeigen auf `https://www.reutershaeger-tagespflege.de/`).
 7. **FAQ ändern**: Die Fragen stehen zusätzlich als strukturierte Daten (`FAQPage`, JSON-LD) im `<head>` von `index.html`. Bei Änderungen beide Stellen anpassen.
