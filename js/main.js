@@ -116,8 +116,25 @@
   /* ---------- Nach-oben-Knopf ---------- */
   var toTop = $('[data-to-top]');
   if (toTop) {
-    var toTopCheck = function () { toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight * 1.5); };
-    window.addEventListener('scroll', toTopCheck, { passive: true });
+    // ausblenden, wenn der Knopf gerade über einem Link/Knopf im Kontakt oder Footer läge
+    var toTopAvoid = $$('.contact__links a, .footer a, .footer button');
+    var toTopCheck = function () {
+      var show = window.scrollY > window.innerHeight * 1.5;
+      if (show) {
+        var t = toTop.getBoundingClientRect();
+        for (var k = 0; k < toTopAvoid.length; k++) {
+          var r = toTopAvoid[k].getBoundingClientRect();
+          if (r.right > t.left - 8 && r.left < t.right + 8 && r.bottom > t.top - 8 && r.top < t.bottom + 8) { show = false; break; }
+        }
+      }
+      toTop.classList.toggle('is-visible', show);
+    };
+    var toTopTick = false;
+    window.addEventListener('scroll', function () {
+      if (toTopTick) return;
+      toTopTick = true;
+      requestAnimationFrame(function () { toTopTick = false; toTopCheck(); });
+    }, { passive: true });
     toTopCheck();
   }
 
