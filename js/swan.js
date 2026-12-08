@@ -570,9 +570,9 @@
     }
 
     // Bildraten-Wächter: misst echte Frame-Zeiten und schaltet bei Ruckeln eine Stufe herunter
-    var perf = { frames: 0, slow: 0, awful: 0, bad: 0, warm: 0, acc: 0 };
+    var perf = { frames: 0, slow: 0, awful: 0, bad: 0, warm: 0, acc: 0, wn: 0, wHeavy: 0, wAwful: 0 };
     function setQuality(q) {
-      quality = q;
+      quality = q; perf.wn = perf.wHeavy = perf.wAwful = 0;
       document.documentElement.dataset.gfx = q;
       if (q >= 2) { stop(); reduced = true; }
       resize();
@@ -595,6 +595,21 @@
       if (perf.bad >= 2) { perf.bad = 0; perf.warm = 0; setQuality(quality + 1); }
     }
 
+    // Reine Rechenzeit pro Bild (ohne Wartezeit zwischen Bildern): unterscheidet ein
+    // wirklich langsames Gerät von einem gedrosselten Hintergrundfenster.
+    function watchWork(w) {
+      if (quality >= 2 || forced) return;
+      perf.wn++;
+      if (perf.wn <= 3) return;                 // erste Bilder: Shader werden kompiliert
+      if (w > (quality === 0 ? 0.03 : 0.04)) perf.wHeavy++;
+      if (w > 0.09) perf.wAwful++;
+      if (perf.wn < 13) return;
+      var heavy = perf.wHeavy, awful = perf.wAwful;
+      perf.wn = 3; perf.wHeavy = perf.wAwful = 0;
+      if (awful > 5) setQuality(2);
+      else if (heavy > 5) setQuality(quality + 1);
+    }
+
     function loop() {
       if (!state.running) return;
       var raw = clock.getDelta();
@@ -613,7 +628,10 @@
         nextFish = state.time + 5 + Math.random() * 6;
         addDrop(swan.position.x + (Math.random() * 2 - 1) * 4, swan.position.z + 1 + Math.random() * 3, 0.45);
       }
+      var t0 = performance.now();
       render(dt);
+      watchWork((performance.now() - t0) / 1000);
+      if (!state.running) return;
       requestAnimationFrame(loop);
     }
     function start() { if (state.running || reduced) return; state.running = true; clock.getDelta(); requestAnimationFrame(loop); }
@@ -639,10 +657,8 @@
     state.time = 4; // nicht bei t=0 starten, damit die Wellen schon laufen
     document.documentElement.dataset.gfx = quality;
     if (quality >= 2) reduced = true;
-    resize();
-    start();
 
-    return {
+    var api = {
       setProgress: function (p) { state.progress = p; if (!state.running) render(0); },
       setPointer: function (x, y) { state.px = x; state.py = y; },
       // Klick/Tipp: Bildschirmpunkt -> Wasserfläche -> Kreiswelle
@@ -658,6 +674,10 @@
       setReduced: function (r) { reduced = r; if (r) stop(); else if (state.visible) start(); },
       renderer: renderer
     };
+    function go() { resize(); start(); return api; }
+    // Shader im Hintergrund kompilieren (Chrome: paralleles Kompilieren), statt die Seite zu blockieren
+    if (renderer.compileAsync) return renderer.compileAsync(scene, camera).then(go, go);
+    return go();
   }
 
   window.SwanScene = {

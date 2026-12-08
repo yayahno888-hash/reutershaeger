@@ -380,300 +380,335 @@
     .to('.hero__content', { y: -80, opacity: 0, ease: 'none', duration: 0.6 }, 0.05)
     .to(['.hero__facts', '.hero__scroll'], { opacity: 0, ease: 'none', duration: 0.3 }, 0);
 
+  // Szenen unterhalb des ersten Bildschirms nacheinander einrichten, mit Pausen dazwischen:
+  // so blockiert der Start auf schwachen Handys nicht sekundenlang den Hauptthread.
+  var sceneQueue = [];
+  function later(fn) { sceneQueue.push(fn); }
   /* ---------- Willkommen: Wörter leuchten nacheinander auf ---------- */
-  $$('[data-words]').forEach(function (el) {
-    splitWords(el);
-    gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
-      opacity: 1, stagger: 0.05, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true }
-    });
-  });
-
-  function splitWords(el) {
-    var walk = function (node) {
-      $$('*', node); // noop für ältere Browser
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            var s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s);
-          });
-          n.parentNode.replaceChild(frag, n);
-        } else if (n.nodeType === 1) walk(n);
+  later(function () {
+    $$('[data-words]').forEach(function (el) {
+      splitWords(el);
+      gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
+        opacity: 1, stagger: 0.05, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true }
       });
-    };
-    walk(el);
-  }
+    });
 
-  // Rundes Siegel dreht sich mit dem Scrollen
-  gsap.to('.badge__ring', {
-    rotate: 200, ease: 'none',
-    scrollTrigger: { trigger: '.welcome', start: 'top bottom', end: 'bottom top', scrub: true }
+    function splitWords(el) {
+      var walk = function (node) {
+        $$('*', node); // noop für ältere Browser
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+              var s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s);
+            });
+            n.parentNode.replaceChild(frag, n);
+          } else if (n.nodeType === 1) walk(n);
+        });
+      };
+      walk(el);
+    }
+
+    // Rundes Siegel dreht sich mit dem Scrollen
+    gsap.to('.badge__ring', {
+      rotate: 200, ease: 'none',
+      scrollTrigger: { trigger: '.welcome', start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+    gsap.from('.badge', { scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.welcome', start: 'top 70%' } });
   });
-  gsap.from('.badge', { scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.welcome', start: 'top 70%' } });
 
   /* ---------- Einblenden beim Scrollen ---------- */
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 88%',
-    onEnter: function (els) { gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, overwrite: true }); }
-  });
-  // Teamfotos öffnen sich wie die Bogentüren im Raum-Durchflug
-  ScrollTrigger.batch('.person__img', {
-    start: 'top 90%', once: true,
-    onEnter: function (els) {
-      gsap.fromTo(els,
-        { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0px 0px)' },
-        {
-          clipPath: function (i, el) { var r = getComputedStyle(el).borderTopLeftRadius || '0px'; return 'inset(0% 0% 0% 0% round ' + r + ' ' + r + ' ' + r + ' ' + r + ')'; },
-          duration: 1.3, ease: 'power3.inOut', stagger: 0.1, clearProps: 'clipPath'
+  later(function () {
+    ScrollTrigger.batch('[data-reveal]', {
+      start: 'top 88%',
+      onEnter: function (els) { gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, overwrite: true }); }
+    });
+    // Teamfotos öffnen sich wie die Bogentüren im Raum-Durchflug
+    ScrollTrigger.batch('.person__img', {
+      start: 'top 90%', once: true,
+      onEnter: function (els) {
+        gsap.fromTo(els,
+          { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0px 0px)' },
+          {
+            clipPath: function (i, el) { var r = getComputedStyle(el).borderTopLeftRadius || '0px'; return 'inset(0% 0% 0% 0% round ' + r + ' ' + r + ' ' + r + ' ' + r + ')'; },
+            duration: 1.3, ease: 'power3.inOut', stagger: 0.1, clearProps: 'clipPath'
+          });
+        var imgs = els.map(function (e) { return $('img', e); }).filter(Boolean);
+        // CSS-Transition (Hover-Zoom) solange abschalten, sonst ruckelt der Tween
+        imgs.forEach(function (im) { im.style.transition = 'none'; });
+        if (imgs.length) gsap.fromTo(imgs, { scale: 1.25 }, {
+          scale: 1, duration: 1.6, ease: 'power3.out', stagger: 0.1, clearProps: 'transform',
+          onComplete: function () { imgs.forEach(function (im) { im.style.transition = ''; }); }
         });
-      var imgs = els.map(function (e) { return $('img', e); }).filter(Boolean);
-      // CSS-Transition (Hover-Zoom) solange abschalten, sonst ruckelt der Tween
-      imgs.forEach(function (im) { im.style.transition = 'none'; });
-      if (imgs.length) gsap.fromTo(imgs, { scale: 1.25 }, {
-        scale: 1, duration: 1.6, ease: 'power3.out', stagger: 0.1, clearProps: 'transform',
-        onComplete: function () { imgs.forEach(function (im) { im.style.transition = ''; }); }
-      });
-    }
-  });
-  $$('.h2').forEach(function (h) {
-    gsap.from(h, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
+      }
+    });
+    $$('.h2').forEach(function (h) {
+      gsap.from(h, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
+    });
   });
 
   /* ---------- Räume: Fotos legen sich wie Karten übereinander ---------- */
-  var frames = $$('[data-room]');
-  var labels = $$('[data-room-label]');
-  if (frames.length) {
-    // Nur transform/opacity -> flüssig auch auf schwachen Handys
-    frames.forEach(function (f, i) {
-      gsap.set(f, { zIndex: i + 1, yPercent: i === 0 ? 0 : 100, transformOrigin: '50% 0%' });
-    });
-    gsap.set(labels, { autoAlpha: 0, y: 30 });
+  later(function () {
+    var frames = $$('[data-room]');
+    var labels = $$('[data-room-label]');
+    if (frames.length) {
+      // Nur transform/opacity -> flüssig auch auf schwachen Handys
+      frames.forEach(function (f, i) {
+        gsap.set(f, { zIndex: i + 1, yPercent: i === 0 ? 0 : 100, transformOrigin: '50% 0%' });
+      });
+      gsap.set(labels, { autoAlpha: 0, y: 30 });
 
-    // Einfahrt: erstes Foto zoomt sanft auf, Titel erscheint
-    gsap.fromTo($('img', frames[0]), { scale: 1.15 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: '.rooms', start: 'top bottom', end: 'top top', scrub: true }
-    });
-    gsap.fromTo(labels[0], { autoAlpha: 0, y: 40 }, {
-      autoAlpha: 1, y: 0, ease: 'none',
-      scrollTrigger: { trigger: '.rooms', start: 'top 55%', end: 'top 5%', scrub: true }
-    });
+      // Einfahrt: erstes Foto zoomt sanft auf, Titel erscheint
+      gsap.fromTo($('img', frames[0]), { scale: 1.15 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: '.rooms', start: 'top bottom', end: 'top top', scrub: true }
+      });
+      gsap.fromTo(labels[0], { autoAlpha: 0, y: 40 }, {
+        autoAlpha: 1, y: 0, ease: 'none',
+        scrollTrigger: { trigger: '.rooms', start: 'top 55%', end: 'top 5%', scrub: true }
+      });
 
-    var STEP = 1.6;  // pro Raum: 1 Übergang + 0.6 Verweilen mit Titel
-    var roomsTl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.2; },
-        pin: '.rooms__pin', scrub: 0.8, anticipatePin: 1,
-        onUpdate: function (self) { gsap.set('.rooms__progress span', { scaleY: self.progress }); }
+      var STEP = 1.6;  // pro Raum: 1 Übergang + 0.6 Verweilen mit Titel
+      var roomsTl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.2; },
+          pin: '.rooms__pin', scrub: 0.8, anticipatePin: 1,
+          onUpdate: function (self) { gsap.set('.rooms__progress span', { scaleY: self.progress }); }
+        }
+      });
+      roomsTl.to({}, { duration: 0.4 }); // erster Raum: kurz verweilen
+      for (var i = 1; i < frames.length; i++) {
+        var S = 0.4 + (i - 1) * STEP;
+        roomsTl
+          .to(labels[i - 1], { autoAlpha: 0, y: -30, duration: 0.25 }, S)
+          // ganz verdeckte Fotos ausblenden, sonst scheinen die halbtransparenten durcheinander
+          .set(i > 1 ? frames[i - 2] : {}, { autoAlpha: 0 }, S)
+          // altes Foto tritt zurück: kleiner, dunkler
+          .to(frames[i - 1], { scale: 0.9, autoAlpha: 0.35, duration: 1, ease: 'power1.inOut' }, S)
+          // neues Foto fährt als Karte von unten herein und wird bildschirmfüllend
+          .fromTo(frames[i], { yPercent: 100, borderRadius: 28 }, { yPercent: 0, borderRadius: 0, duration: 1, ease: 'power2.inOut' }, S)
+          .fromTo($('img', frames[i]), { yPercent: -12, scale: 1.12 }, { yPercent: 0, scale: 1, duration: 1, ease: 'power2.out' }, S)
+          .fromTo(labels[i], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.35, immediateRender: false }, S + 0.75);
       }
-    });
-    roomsTl.to({}, { duration: 0.4 }); // erster Raum: kurz verweilen
-    for (var i = 1; i < frames.length; i++) {
-      var S = 0.4 + (i - 1) * STEP;
-      roomsTl
-        .to(labels[i - 1], { autoAlpha: 0, y: -30, duration: 0.25 }, S)
-        // ganz verdeckte Fotos ausblenden, sonst scheinen die halbtransparenten durcheinander
-        .set(i > 1 ? frames[i - 2] : {}, { autoAlpha: 0 }, S)
-        // altes Foto tritt zurück: kleiner, dunkler
-        .to(frames[i - 1], { scale: 0.9, autoAlpha: 0.35, duration: 1, ease: 'power1.inOut' }, S)
-        // neues Foto fährt als Karte von unten herein und wird bildschirmfüllend
-        .fromTo(frames[i], { yPercent: 100, borderRadius: 28 }, { yPercent: 0, borderRadius: 0, duration: 1, ease: 'power2.inOut' }, S)
-        .fromTo($('img', frames[i]), { yPercent: -12, scale: 1.12 }, { yPercent: 0, scale: 1, duration: 1, ease: 'power2.out' }, S)
-        .fromTo(labels[i], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.35, immediateRender: false }, S + 0.75);
+      roomsTl.to({}, { duration: 0.35 }); // kurz stehen bleiben am Ende
     }
-    roomsTl.to({}, { duration: 0.35 }); // kurz stehen bleiben am Ende
-  }
+  });
 
   /* ---------- Ein Tag bei uns: horizontale Zeitleiste mit Sonnenbogen ---------- */
-  var track = $('.day__track');
-  // Sehr niedrige Fenster (Handy quer): gepinnte Zeitleiste hätte die Karten unter dem Rand -> Karten untereinander
-  if (track && window.innerHeight < 520) {
-    root.classList.add('static-day');
-    track = null;
-  }
-  if (track) {
-    var arcPath = $('.day__arc-fg');
-    var arcLen = arcPath.getTotalLength();
-    var sunEl = $('.day__sun'), clockEl = $('.day__clock'), sky = $('.day__sky');
-    // Der Bogen ist mit preserveAspectRatio="none" gestreckt und hat non-scaling-stroke:
-    // Strichmuster zählen dann in Bildschirm-Pixeln, also die Länge auf dem Bildschirm messen.
-    var screenLen = 0, screenW = -1, screenH = -1;
-    var measureArc = function () {
-      var w = sky.clientWidth, h = sky.clientHeight;
-      if (w === screenW && h === screenH) return;
-      screenW = w; screenH = h; screenLen = 0;
-      var prev = null;
-      for (var k = 0; k <= 60; k++) {
-        var q = arcPath.getPointAtLength(arcLen * k / 60);
-        var x = q.x / 1000 * w, y = q.y / 220 * h;
-        if (prev) screenLen += Math.hypot(x - prev[0], y - prev[1]);
-        prev = [x, y];
-      }
-      screenLen = Math.ceil(screenLen) + 2;
-      arcPath.style.strokeDasharray = screenLen + ' ' + screenLen * 2;
-    };
+  later(function () {
+    var track = $('.day__track');
+    // Sehr niedrige Fenster (Handy quer): gepinnte Zeitleiste hätte die Karten unter dem Rand -> Karten untereinander
+    if (track && window.innerHeight < 520) {
+      root.classList.add('static-day');
+      track = null;
+    }
+    if (track) {
+      var arcPath = $('.day__arc-fg');
+      var arcLen = arcPath.getTotalLength();
+      var sunEl = $('.day__sun'), clockEl = $('.day__clock'), sky = $('.day__sky');
+      // Der Bogen ist mit preserveAspectRatio="none" gestreckt und hat non-scaling-stroke:
+      // Strichmuster zählen dann in Bildschirm-Pixeln, also die Länge auf dem Bildschirm messen.
+      var screenLen = 0, screenW = -1, screenH = -1;
+      var measureArc = function () {
+        var w = sky.clientWidth, h = sky.clientHeight;
+        if (w === screenW && h === screenH) return;
+        screenW = w; screenH = h; screenLen = 0;
+        var prev = null;
+        for (var k = 0; k <= 60; k++) {
+          var q = arcPath.getPointAtLength(arcLen * k / 60);
+          var x = q.x / 1000 * w, y = q.y / 220 * h;
+          if (prev) screenLen += Math.hypot(x - prev[0], y - prev[1]);
+          prev = [x, y];
+        }
+        screenLen = Math.ceil(screenLen) + 2;
+        arcPath.style.strokeDasharray = screenLen + ' ' + screenLen * 2;
+      };
 
-    var placeSun = function (p) {
-      measureArc();
-      var pt = arcPath.getPointAtLength(arcLen * p);
-      var w = sky.clientWidth, h = sky.clientHeight;
-      gsap.set(sunEl, { x: pt.x / 1000 * w, y: pt.y / 220 * h });
-      arcPath.style.strokeDashoffset = screenLen * (1 - p);
-      var minutes = 8 * 60 + Math.round(p * 8 * 60 / 15) * 15;
-      clockEl.textContent = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
-    };
-    placeSun(0);
+      var placeSun = function (p) {
+        measureArc();
+        var pt = arcPath.getPointAtLength(arcLen * p);
+        var w = sky.clientWidth, h = sky.clientHeight;
+        gsap.set(sunEl, { x: pt.x / 1000 * w, y: pt.y / 220 * h });
+        arcPath.style.strokeDashoffset = screenLen * (1 - p);
+        var minutes = 8 * 60 + Math.round(p * 8 * 60 / 15) * 15;
+        clockEl.textContent = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+      };
+      placeSun(0);
 
-    var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
-    gsap.to(track, {
-      x: function () { return -dist(); }, ease: 'none',
-      scrollTrigger: {
-        trigger: '.day', start: 'top top', end: function () { return '+=' + Math.max(dist(), window.innerHeight); },
-        pin: '.day__pin', scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: function (self) { placeSun(self.progress); },
-        onRefresh: function (self) { placeSun(self.progress); }
-      }
-    });
-    // Karten leicht versetzt
-    $$('.slot', track).forEach(function (s, i) { gsap.set(s, { y: i % 2 ? 28 : 0 }); });
-  }
+      var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
+      gsap.to(track, {
+        x: function () { return -dist(); }, ease: 'none',
+        scrollTrigger: {
+          trigger: '.day', start: 'top top', end: function () { return '+=' + Math.max(dist(), window.innerHeight); },
+          pin: '.day__pin', scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: function (self) { placeSun(self.progress); },
+          onRefresh: function (self) { placeSun(self.progress); }
+        }
+      });
+      // Karten leicht versetzt
+      $$('.slot', track).forEach(function (s, i) { gsap.set(s, { y: i % 2 ? 28 : 0 }); });
+    }
+  });
 
   /* ---------- Leistungen: Hausskizze zeichnet sich ---------- */
-  $$('[data-draw] path').forEach(function (p) {
-    var len = p.getTotalLength ? p.getTotalLength() : 600;
-    if (p.classList.contains('thin')) return;
-    gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
-      strokeDashoffset: 0, ease: 'none',
-      scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'center 50%', scrub: true }
+  later(function () {
+    $$('[data-draw] path').forEach(function (p) {
+      var len = p.getTotalLength ? p.getTotalLength() : 600;
+      if (p.classList.contains('thin')) return;
+      gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
+        strokeDashoffset: 0, ease: 'none',
+        scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'center 50%', scrub: true }
+      });
     });
-  });
-  gsap.fromTo('.services__slant', { xPercent: 30 }, {
-    xPercent: 0, ease: 'none',
-    scrollTrigger: { trigger: '.services', start: 'top bottom', end: 'top 20%', scrub: true }
-  });
-  $$('.svc-group .ico').forEach(function (svg) {
-    gsap.from(svg, { scale: 0.6, rotate: -12, opacity: 0, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: svg, start: 'top 92%' } });
+    gsap.fromTo('.services__slant', { xPercent: 30 }, {
+      xPercent: 0, ease: 'none',
+      scrollTrigger: { trigger: '.services', start: 'top bottom', end: 'top 20%', scrub: true }
+    });
+    $$('.svc-group .ico').forEach(function (svg) {
+      gsap.from(svg, { scale: 0.6, rotate: -12, opacity: 0, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: svg, start: 'top 92%' } });
+    });
   });
 
   /* ---------- Schritte: Linie verbindet die Nummern ---------- */
-  var stepLine = $('.steps__line path');
-  if (stepLine && stepLine.getTotalLength) {
-    // gestrecktes SVG + non-scaling-stroke: Strichlänge in Bildschirm-Pixeln messen
-    var stepLen = function () {
-      var m = stepLine.getScreenCTM(), total = stepLine.getTotalLength();
-      if (!m) return total;
-      var len = 0, prev = null;
-      for (var k = 0; k <= 60; k++) {
-        var q = stepLine.getPointAtLength(total * k / 60);
-        var x = q.x * m.a, y = q.y * m.d;
-        if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
-        prev = [x, y];
-      }
-      return Math.ceil(len) + 2;
-    };
-    gsap.fromTo(stepLine, {
-      strokeDasharray: function () { var l = stepLen(); return l + ' ' + l * 2; },
-      strokeDashoffset: function () { return stepLen(); }
-    }, {
-      strokeDashoffset: 0, ease: 'none',
-      scrollTrigger: { trigger: '.steps__track', start: 'top 80%', end: 'top 35%', scrub: true, invalidateOnRefresh: true }
+  later(function () {
+    var stepLine = $('.steps__line path');
+    if (stepLine && stepLine.getTotalLength) {
+      // gestrecktes SVG + non-scaling-stroke: Strichlänge in Bildschirm-Pixeln messen
+      // einmal pro Refresh messen (getScreenCTM erzwingt Layout, getPointAtLength ist teuer)
+      var stepLenCache = 0;
+      ScrollTrigger.addEventListener('refreshInit', function () { stepLenCache = 0; });
+      var stepLen = function () {
+        if (stepLenCache) return stepLenCache;
+        var m = stepLine.getScreenCTM(), total = stepLine.getTotalLength();
+        if (!m) return total;
+        var len = 0, prev = null;
+        for (var k = 0; k <= 24; k++) {
+          var q = stepLine.getPointAtLength(total * k / 24);
+          var x = q.x * m.a, y = q.y * m.d;
+          if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
+          prev = [x, y];
+        }
+        return (stepLenCache = Math.ceil(len) + 4);
+      };
+      gsap.fromTo(stepLine, {
+        strokeDasharray: function () { var l = stepLen(); return l + ' ' + l * 2; },
+        strokeDashoffset: function () { return stepLen(); }
+      }, {
+        strokeDashoffset: 0, ease: 'none',
+        scrollTrigger: { trigger: '.steps__track', start: 'top 80%', end: 'top 35%', scrub: true, invalidateOnRefresh: true }
+      });
+    }
+    gsap.from('.step__num', {
+      scale: 0.4, opacity: 0, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.18,
+      scrollTrigger: { trigger: '.steps__track', start: 'top 78%' }
     });
-  }
-  gsap.from('.step__num', {
-    scale: 0.4, opacity: 0, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.18,
-    scrollTrigger: { trigger: '.steps__track', start: 'top 78%' }
   });
 
   /* ---------- Kosten: Karte schwebt ein ---------- */
-  gsap.from('.calc', { y: 80, rotate: 2, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.costs', start: 'top 60%' } });
+  later(function () {
+    gsap.from('.calc', { y: 80, rotate: 2, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.costs', start: 'top 60%' } });
+  });
 
   /* ---------- Parallaxe ---------- */
-  $$('[data-parallax]').forEach(function (el) {
-    var k = parseFloat(el.dataset.parallax) || 0.1;
-    gsap.fromTo(el, { yPercent: -k * 100 }, {
-      yPercent: k * 100, ease: 'none',
-      scrollTrigger: { trigger: el.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
+  later(function () {
+    $$('[data-parallax]').forEach(function (el) {
+      var k = parseFloat(el.dataset.parallax) || 0.1;
+      gsap.fromTo(el, { yPercent: -k * 100 }, {
+        yPercent: k * 100, ease: 'none',
+        scrollTrigger: { trigger: el.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
     });
-  });
-  // Kontakt: Ziffern der Telefonnummer steigen nacheinander auf
-  var phone = $('.contact__phone');
-  if (phone && !phone.querySelector('.dg')) {
-    var num = phone.textContent;
-    phone.textContent = '';
-    var mask = document.createElement('span');
-    mask.className = 'dg-mask';
-    mask.setAttribute('aria-hidden', 'true');
-    num.split('').forEach(function (ch) {
-      var s = document.createElement('span');
-      s.className = 'dg';
-      s.textContent = ch === ' ' ? ' ' : ch;
-      mask.appendChild(s);
-    });
-    phone.appendChild(mask);
-    gsap.from($$('.dg', phone), {
-      yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.035,
-      scrollTrigger: { trigger: phone, start: 'top 88%' }
-    });
-  }
+    // Kontakt: Ziffern der Telefonnummer steigen nacheinander auf
+    var phone = $('.contact__phone');
+    if (phone && !phone.querySelector('.dg')) {
+      var num = phone.textContent;
+      phone.textContent = '';
+      var mask = document.createElement('span');
+      mask.className = 'dg-mask';
+      mask.setAttribute('aria-hidden', 'true');
+      num.split('').forEach(function (ch) {
+        var s = document.createElement('span');
+        s.className = 'dg';
+        s.textContent = ch === ' ' ? ' ' : ch;
+        mask.appendChild(s);
+      });
+      phone.appendChild(mask);
+      gsap.from($$('.dg', phone), {
+        yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.035,
+        scrollTrigger: { trigger: phone, start: 'top 88%' }
+      });
+    }
 
-  // Ausflugsfotos: liegen erst als Stapel in der Mitte und fächern sich beim Scrollen auf
-  var phWrap = $('.outings__photos');
-  if (phWrap) {
-    var phs = $$('.ph', phWrap);
-    // Layout-Maße (offset*) statt getBoundingClientRect: unabhängig von laufenden Transforms
-    var toCenter = function (el, axis) {
-      return axis === 'x'
-        ? phWrap.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2)
-        : phWrap.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
-    };
-    var startRot = [-9, 7, -3], endRot = [-2, 2.5, -1];
-    gsap.fromTo(phs, {
-      x: function (i, el) { return toCenter(el, 'x'); },
-      y: function (i, el) { return toCenter(el, 'y'); },
-      rotation: function (i) { return startRot[i] || 0; },
-      scale: 0.82
-    }, {
-      x: 0, y: 0, scale: 1, ease: 'power2.out',
-      rotation: function (i) { return endRot[i] || 0; },
-      stagger: 0.06,
-      scrollTrigger: { trigger: phWrap, start: 'top 90%', end: 'center 50%', scrub: 0.8, invalidateOnRefresh: true }
+    // Ausflugsfotos: liegen erst als Stapel in der Mitte und fächern sich beim Scrollen auf
+    var phWrap = $('.outings__photos');
+    if (phWrap) {
+      var phs = $$('.ph', phWrap);
+      // Layout-Maße (offset*) statt getBoundingClientRect: unabhängig von laufenden Transforms
+      var toCenter = function (el, axis) {
+        return axis === 'x'
+          ? phWrap.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2)
+          : phWrap.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
+      };
+      var startRot = [-9, 7, -3], endRot = [-2, 2.5, -1];
+      gsap.fromTo(phs, {
+        x: function (i, el) { return toCenter(el, 'x'); },
+        y: function (i, el) { return toCenter(el, 'y'); },
+        rotation: function (i) { return startRot[i] || 0; },
+        scale: 0.82
+      }, {
+        x: 0, y: 0, scale: 1, ease: 'power2.out',
+        rotation: function (i) { return endRot[i] || 0; },
+        stagger: 0.06,
+        scrollTrigger: { trigger: phWrap, start: 'top 90%', end: 'center 50%', scrub: 0.8, invalidateOnRefresh: true }
+      });
+    }
+    gsap.fromTo('.contact__bg img', { scale: 1.2, yPercent: -6 }, {
+      scale: 1, yPercent: 6, ease: 'none',
+      scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true }
     });
-  }
-  gsap.fromTo('.contact__bg img', { scale: 1.2, yPercent: -6 }, {
-    scale: 1, yPercent: 6, ease: 'none',
-    scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true }
   });
 
   /* ---------- Marquee: Richtung folgt dem Scrollen ---------- */
-  var mq = $('.marquee__row');
-  if (mq) {
-    mq.style.animation = 'none';
-    var mx = 0, dir = 1, speed = 0;
-    gsap.ticker.add(function (t, dt) {
-      var v = lenis ? lenis.velocity : 0;
-      if (v) dir = v > 0 ? 1 : -1;
-      speed += ((0.035 + Math.min(Math.abs(v), 40) * 0.012) - speed) * 0.08;
-      mx -= dir * speed * dt;
-      var half = mq.scrollWidth / 2;
-      if (mx <= -half) mx += half;
-      if (mx > 0) mx -= half;
-      mq.style.transform = 'translate3d(' + mx + 'px,0,0)';
-    });
-  }
+  later(function () {
+    var mq = $('.marquee__row');
+    if (mq) {
+      mq.style.animation = 'none';
+      var mx = 0, dir = 1, speed = 0;
+      gsap.ticker.add(function (t, dt) {
+        var v = lenis ? lenis.velocity : 0;
+        if (v) dir = v > 0 ? 1 : -1;
+        speed += ((0.035 + Math.min(Math.abs(v), 40) * 0.012) - speed) * 0.08;
+        mx -= dir * speed * dt;
+        var half = mq.scrollWidth / 2;
+        if (mx <= -half) mx += half;
+        if (mx > 0) mx -= half;
+        mq.style.transform = 'translate3d(' + mx + 'px,0,0)';
+      });
+    }
+  });
 
   /* ---------- aktiver Menüpunkt ---------- */
-  $$('.nav a[href^="#"]').forEach(function (a) {
-    var sec = $(a.getAttribute('href'));
-    if (!sec) return;
-    ScrollTrigger.create({
-      trigger: sec, start: 'top 45%', end: 'bottom 45%',
-      onToggle: function (self) { a.classList.toggle('is-active', self.isActive); }
+  later(function () {
+    $$('.nav a[href^="#"]').forEach(function (a) {
+      var sec = $(a.getAttribute('href'));
+      if (!sec) return;
+      ScrollTrigger.create({
+        trigger: sec, start: 'top 45%', end: 'bottom 45%',
+        onToggle: function (self) { a.classList.toggle('is-active', self.isActive); }
+      });
     });
   });
+
+  (function runScenes() {
+    var fn = sceneQueue.shift();
+    if (!fn) { ScrollTrigger.refresh(); return; }
+    fn();
+    setTimeout(runScenes, 0);
+  })();
 
   // Bilder laden nach -> Positionen neu berechnen
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
