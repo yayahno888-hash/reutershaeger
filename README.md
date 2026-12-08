@@ -47,6 +47,7 @@ index.html          Startseite
 impressum.html      Impressum
 datenschutz.html    Datenschutzerklärung
 404.html            Fehlerseite
+.htaccess           Apache-Hoster: 404-Seite, Kompression, Caching, Sicherheits-Header
 css/style.css       Gestaltung (12 Abschnitte)
 js/main.js          Scroll-Szenen, Menü, Rechner, Einstellungen
 js/swan.js          3D-Schwan und Teich
@@ -59,7 +60,7 @@ Lokal starten:
 py -m http.server 5517
 ```
 
-Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eigene 404-Seite; beim Hoster `404.html` als Fehlerseite eintragen.)
+Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eigene 404-Seite; bei Apache-Hostern erledigt das die `.htaccess`, sonst `404.html` im Kundenmenü als Fehlerseite eintragen. HTTPS-/www-Weiterleitung ist in der `.htaccess` vorbereitet, aber auskommentiert.)
 
 ## Vor der Veröffentlichung mit Frau Reske klären
 
