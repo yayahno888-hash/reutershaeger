@@ -253,7 +253,6 @@
       var touched = false;
       calc.addEventListener('click', function () { touched = true; }, true);
       calc.addEventListener('keydown', function () { touched = true; }, true);
-      shown = 0; amountEl.textContent = '0';
       ScrollTrigger.create({
         trigger: calc, start: 'top 75%', once: true,
         onEnter: function () {
