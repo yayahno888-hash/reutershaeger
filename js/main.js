@@ -101,6 +101,33 @@
     });
   });
 
+  /* ---------- Nach-oben-Knopf ---------- */
+  var toTop = $('[data-to-top]');
+  if (toTop) {
+    var toTopCheck = function () { toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight * 1.5); };
+    window.addEventListener('scroll', toTopCheck, { passive: true });
+    toTopCheck();
+  }
+
+  /* ---------- FAQ: weich auf- und zuklappen ---------- */
+  $$('.faq__list details').forEach(function (d) {
+    var sum = $('summary', d), body = $('summary + div', d);
+    if (!sum || !body) return;
+    sum.addEventListener('click', function (e) {
+      if (prefersReduced || !window.gsap) return; // native Verhalten
+      e.preventDefault();
+      gsap.killTweensOf(body);
+      var refresh = function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); };
+      if (!d.open) {
+        d.open = true;
+        var pb = getComputedStyle(body).paddingBottom;
+        gsap.fromTo(body, { height: 0, opacity: 0, paddingBottom: 0 }, { height: 'auto', opacity: 1, paddingBottom: pb, duration: 0.5, ease: 'power3.out', clearProps: 'height,opacity,paddingBottom', onComplete: refresh });
+      } else {
+        gsap.to(body, { height: 0, opacity: 0, paddingBottom: 0, duration: 0.35, ease: 'power2.in', onComplete: function () { d.open = false; gsap.set(body, { clearProps: 'height,opacity,paddingBottom' }); refresh(); } });
+      }
+    });
+  });
+
   /* ---------- Kosten-Rechner ---------- */
   // Leistungsbeträge Tages-/Nachtpflege § 41 SGB XI, Stand 01.01.2025
   var BUDGET = { 1: 0, 2: 721, 3: 1357, 4: 1685, 5: 2085 };

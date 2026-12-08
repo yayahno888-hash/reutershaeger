@@ -576,3 +576,44 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .faq__list summary { padding-right: 3rem; }
   .faq__list details > div { padding-right: 0; }
 }
+
+/* ---------- Nach oben ---------- */
+.to-top {
+  position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 60;
+  width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green-deep); color: var(--paper); box-shadow: 0 10px 30px -10px rgba(19, 40, 31, .55);
+  opacity: 0; visibility: hidden; transform: translateY(1rem);
+  transition: opacity .35s var(--ease), transform .35s var(--ease), visibility 0s linear .35s, background-color .25s;
+}
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.to-top:hover { background: var(--green); }
+.to-top svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- FAQ: weiches Aufklappen ---------- */
+.faq__list details > div { overflow: hidden; }
+
+/* ---------- Druck: das Wichtigste für Angehörige auf Papier ---------- */
+@media print {
+  @page { margin: 1.6cm; }
+  html { font-size: 11pt; }
+  body { background: #fff; color: #000; }
+  .site-header, .loader, .motion-note, .to-top, .skip, .hero__canvas, .hero__giant, .hero__fallback, .hero__actions,
+  .hero__scroll, .badge, .rooms, .day, .team, .outings, .marquee, .steps__line, .services__slant, .contact__bg,
+  .contact__links, .calc__grades, .footer nav, [data-motion-toggle] { display: none !important; }
+  *, *::before, *::after { opacity: 1 !important; transform: none !important; animation: none !important; box-shadow: none !important; }
+  .hero, .hero__stage { min-height: 0 !important; height: auto !important; position: static !important; }
+  .hero__content { position: static !important; padding: 0 var(--pad) !important; }
+  section { padding: 1.2rem 0 !important; break-inside: avoid-page; background: none !important; color: #000 !important; }
+  .contact, .contact *, .costs *:not(.calc *) { color: #000 !important; }
+  .pin-spacer { padding: 0 !important; height: auto !important; min-height: 0 !important; }
+  .hero__stage { background: none !important; }
+  .hero__stage::after, .hero__stage::before { display: none !important; }
+  .costs { margin-top: 0 !important; clip-path: none !important; }
+  .services { overflow: visible !important; }
+  .faq__list details::details-content { content-visibility: visible !important; display: block !important; }
+  .faq__list summary::after { display: none !important; }
+  .faq__list details > div { padding-bottom: .8rem !important; }
+  .faq__list details > div { display: block !important; height: auto !important; }
+  a { color: #000 !important; text-decoration: none; }
+  .contact a[href^="mailto"]::after { content: ""; }
+}
