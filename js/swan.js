@@ -20,7 +20,15 @@
   function webglOK() {
     try {
       var c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      var gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'));
+      if (!gl) return false;
+      // Ohne Grafikkarte (Software-Rendering, z. B. alte PCs ohne Treiber, virtuelle Maschinen)
+      // würde der Prozessor jedes Bild selbst zeichnen -> lieber gleich den Logo-Schwan zeigen
+      var info = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      if (/swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name) && !/[?&]gfx=/.test(location.search)) return false;
+      return true;
     } catch (e) { return false; }
   }
 

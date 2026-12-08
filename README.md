@@ -38,7 +38,7 @@ Zielgruppe sind ältere Menschen und ihre Angehörigen, oft mit älteren Handys:
 ## Auch auf älteren Handys
 
 - Der 3D-Schwan passt sich dem Gerät an: Schwache Geräte (wenig Arbeitsspeicher, wenige Prozessorkerne) starten in einem sparsamen Modus (geringere Auflösung, 30 Bilder/s). Ruckelt es trotzdem, schaltet die Seite selbst eine Stufe herunter, zuletzt auf ein ruhiges Standbild.
-- Bei Datensparmodus oder sehr langsamem Netz (2G) wird kein 3D geladen, stattdessen erscheint der Schwan aus dem Logo.
+- Bei Datensparmodus, sehr langsamem Netz (2G) oder ohne Grafikkarte (Software-Rendering, z. B. alte PCs ohne Treiber oder virtuelle Maschinen) wird kein 3D geladen, stattdessen erscheint der Schwan aus dem Logo.
 - Der Inhalt erscheint, ohne auf das 3D-Modell zu warten (gemessen mit Kompression, 390 px Breite: 4G ca. 1,5 s, langsames 4G mit schwacher CPU ca. 2,7 s, 3G ca. 4,4 s). Der Schwan blendet weich ein, sobald er fertig ist.
 - Auf Handys im Querformat stehen Hero und Tagesablauf so, dass nichts unter dem Bildrand verschwindet.
 - Der Start blockiert das Handy nicht: Shader werden im Hintergrund kompiliert (`compileAsync`), die Scroll-Szenen unterhalb des ersten Bildschirms werden nacheinander mit Pausen eingerichtet. Bei vierfach gedrosselter CPU sank die Blockierzeit dadurch von ca. 4,9 s auf unter 1 s.
