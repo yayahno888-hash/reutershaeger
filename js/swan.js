@@ -659,6 +659,9 @@
   window.SwanScene = {
     init: function (canvas) {
       if (!webglOK()) return Promise.resolve(null);
+      // Datensparmodus oder sehr langsames Netz: 3D gar nicht laden, das Logo-Schwan-Bild reicht
+      var c = navigator.connection;
+      if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return Promise.resolve(null);
       return loadThree().then(function (THREE) {
         try { return create(THREE, canvas); } catch (e) { console.error(e); return null; }
       }).catch(function () { return null; });
