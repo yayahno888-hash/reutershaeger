@@ -61,14 +61,17 @@
   var header = $('[data-header]');
   var burger = $('[data-burger]');
   var nav = $('#nav');
-  var lastY = 0;
+  var lastY = 0, upRun = 0;
 
+  // Menü erscheint erst nach bewusstem Hochscrollen (~180px am Stück), nicht bei jedem kleinen Ruck
   function onScroll(y) {
     if (!header) return;
     header.classList.toggle('is-scrolled', y > 40);
     var menuOpen = nav && nav.classList.contains('is-open');
-    header.classList.toggle('is-hidden', !menuOpen && y > 500 && y > lastY + 4);
-    if (y < lastY - 4 || y < 500) header.classList.remove('is-hidden');
+    var d = y - lastY;
+    upRun = d < 0 ? upRun - d : (d > 2 ? 0 : upRun);
+    if (y < 500 || menuOpen || upRun > 180) header.classList.remove('is-hidden');
+    else if (d > 4) header.classList.add('is-hidden');
     lastY = y;
   }
 
@@ -439,55 +442,50 @@
     gsap.from(h, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
   });
 
-  /* ---------- Räume: Durchflug wie durch Türen ---------- */
+  /* ---------- Räume: Fotos legen sich wie Karten übereinander ---------- */
   var frames = $$('[data-room]');
   var labels = $$('[data-room-label]');
   if (frames.length) {
-    // Tür: unsichtbar (Breite 0) -> kleine Bogentür -> ganzer Bildschirm.
-    // Die Tür sitzt dort, wo im vorherigen Foto eine Tür/Öffnung ist (data-door = x in %).
-    var door = function (cx, w, top) {
-      return 'inset(' + top + '% ' + (100 - cx - w) + '% 6% ' + (cx - w) + '% round 999px 999px 0px 0px)';
-    };
-    var DOOR_OPEN = 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)';
-    var doorX = frames.map(function (f) { return parseFloat(f.dataset.door) || 50; });
+    // Nur transform/opacity -> flüssig auch auf schwachen Handys
     frames.forEach(function (f, i) {
-      var prevX = i ? doorX[i - 1] : 50;
-      gsap.set(f, { zIndex: i + 1, clipPath: i === 0 ? DOOR_OPEN : door(prevX, 0, 52) });
-      gsap.set($('img', f), { transformOrigin: doorX[i] + '% 62%' });
+      gsap.set(f, { zIndex: i + 1, yPercent: i === 0 ? 0 : 100, transformOrigin: '50% 0%' });
     });
-    gsap.set(labels, { autoAlpha: 0, y: 40 });
+    gsap.set(labels, { autoAlpha: 0, y: 30 });
 
-    // Einflug in den ersten Raum, Titel erscheint
-    gsap.fromTo($('img', frames[0]), { scale: 1.3 }, {
+    // Einfahrt: erstes Foto zoomt sanft auf, Titel erscheint
+    gsap.fromTo($('img', frames[0]), { scale: 1.15 }, {
       scale: 1, ease: 'none',
       scrollTrigger: { trigger: '.rooms', start: 'top bottom', end: 'top top', scrub: true }
     });
-    gsap.fromTo(labels[0], { autoAlpha: 0, y: 60 }, {
+    gsap.fromTo(labels[0], { autoAlpha: 0, y: 40 }, {
       autoAlpha: 1, y: 0, ease: 'none',
       scrollTrigger: { trigger: '.rooms', start: 'top 55%', end: 'top 5%', scrub: true }
     });
 
-    var STEP = 1.5;  // pro Raum: 1 Übergang + 0.5 Verweilen mit Titel
+    var STEP = 1.6;  // pro Raum: 1 Übergang + 0.6 Verweilen mit Titel
     var roomsTl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.35; },
-        pin: '.rooms__pin', scrub: 0.6, anticipatePin: 1,
+        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.2; },
+        pin: '.rooms__pin', scrub: 0.8, anticipatePin: 1,
         onUpdate: function (self) { gsap.set('.rooms__progress span', { scaleY: self.progress }); }
       }
     });
-    roomsTl.to({}, { duration: 0.35 }); // erster Raum: kurz verweilen
+    roomsTl.to({}, { duration: 0.4 }); // erster Raum: kurz verweilen
     for (var i = 1; i < frames.length; i++) {
-      var S = 0.35 + (i - 1) * STEP, cx = doorX[i - 1];
+      var S = 0.4 + (i - 1) * STEP;
       roomsTl
-        .to(labels[i - 1], { autoAlpha: 0, y: -40, duration: 0.2 }, S)
-        .to($('img', frames[i - 1]), { scale: 1.6, duration: 1 }, S)               // auf die Tür zugehen
-        .fromTo(frames[i], { clipPath: door(cx, 0, 52) }, { clipPath: door(cx, 7, 34), duration: 0.3, ease: 'power2.out' }, S)
-        .fromTo(frames[i], { clipPath: door(cx, 7, 34) }, { clipPath: DOOR_OPEN, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, S + 0.32)
-        .fromTo($('img', frames[i]), { scale: 1.5 }, { scale: 1, duration: 1 }, S)
-        .fromTo(labels[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.3, immediateRender: false }, S + 0.8);
+        .to(labels[i - 1], { autoAlpha: 0, y: -30, duration: 0.25 }, S)
+        // ganz verdeckte Fotos ausblenden, sonst scheinen die halbtransparenten durcheinander
+        .set(i > 1 ? frames[i - 2] : {}, { autoAlpha: 0 }, S)
+        // altes Foto tritt zurück: kleiner, dunkler
+        .to(frames[i - 1], { scale: 0.9, autoAlpha: 0.35, duration: 1, ease: 'power1.inOut' }, S)
+        // neues Foto fährt als Karte von unten herein und wird bildschirmfüllend
+        .fromTo(frames[i], { yPercent: 100, borderRadius: 28 }, { yPercent: 0, borderRadius: 0, duration: 1, ease: 'power2.inOut' }, S)
+        .fromTo($('img', frames[i]), { yPercent: -12, scale: 1.12 }, { yPercent: 0, scale: 1, duration: 1, ease: 'power2.out' }, S)
+        .fromTo(labels[i], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.35, immediateRender: false }, S + 0.75);
     }
-    roomsTl.to({}, { duration: 0.3 }); // kurz stehen bleiben am Ende
+    roomsTl.to({}, { duration: 0.35 }); // kurz stehen bleiben am Ende
   }
 
   /* ---------- Ein Tag bei uns: horizontale Zeitleiste mit Sonnenbogen ---------- */

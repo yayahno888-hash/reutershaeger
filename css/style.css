@@ -248,10 +248,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rooms { position: relative; background: var(--green-ink); }
 .rooms__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .rooms__frames, .room { position: absolute; inset: 0; margin: 0; }
-.room { overflow: hidden; will-change: clip-path; }
+.rooms__frames { z-index: 1; }
+.room { overflow: hidden; will-change: transform; }
 .room img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; will-change: transform; }
 .room::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(19, 40, 31, 0) 40%, rgba(19, 40, 31, .72) 100%); }
-.room + .room { box-shadow: 0 0 0 1px rgba(251, 248, 241, .35); }
+.room + .room { box-shadow: 0 -24px 60px rgba(10, 24, 18, .45); }
 .rooms__labels { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(2.5rem, 9vh, 6rem); width: min(54rem, 100% - 2 * var(--pad)); color: var(--paper); }
 .room-label { position: absolute; left: 0; bottom: 0; width: 100%; }
 .room-label__idx { display: block; font-size: .8rem; letter-spacing: .2em; margin-bottom: .75rem; color: var(--sage); }
