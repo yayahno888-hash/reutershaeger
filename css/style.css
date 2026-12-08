@@ -26,7 +26,7 @@
   --green-ink: #13281f;
   --ink: #1f2a24;
   --muted: #4f5d55;        /* Kontrast > 7:1 auf --cream */
-  --clay: #b8623a;         /* warmer Akzent */
+  --clay: #a0522d;         /* warmer Akzent */
   --line: rgba(31, 42, 36, .16);
 
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -68,6 +68,8 @@ p:last-child { margin-bottom: 0; }
 em { font-style: italic; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; border-radius: 4px; }
+.costs :focus-visible, .contact :focus-visible { outline-color: var(--cream); }
+.costs .calc :focus-visible { outline-color: var(--clay); }
 ::selection { background: var(--green); color: var(--paper); }
 
 .sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -492,7 +494,7 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
 .legal p, .legal li { color: #34413a; }
 .legal ul { padding-left: 1.2rem; }
 .legal address { font-style: normal; }
-.legal a { color: var(--green-deep); }
+.legal a:not(.btn) { color: var(--green-deep); }
 .legal .stand { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
 .legal-page .site-header { background: rgba(246, 240, 228, .92); box-shadow: 0 1px 0 var(--line); }
 .notfound { min-height: 70vh; text-align: center; }
