@@ -515,6 +515,7 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
 /* ---------- Mobil ---------- */
 @media (max-width: 1100px) {
   .hero__facts { display: none; }
+  .header-tools { margin-left: auto; }
   .nav { position: fixed; inset: 0; z-index: -1; background: var(--cream); padding: calc(var(--header-h) + 2rem) var(--pad) 2rem; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
   .nav.is-open { opacity: 1; visibility: visible; }
   .nav ul { flex-direction: column; gap: .25rem; }
@@ -567,8 +568,8 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .site-header { gap: .5rem; }
   .brand { gap: .45rem; }
   .brand__mark { width: 1.9rem; height: 1.55rem; }
-  .brand__text span { display: none; }
-  .brand__text em { font-size: 1.1rem; }
+  .brand__text { font-size: .98rem; }
+  .brand__text em { font-size: 1em; }
   .header-tools { gap: .4rem; }
   .tool-btn, .burger, .header-call { width: 2.65rem; height: 2.65rem; }
   .hero__giant { top: 11%; font-size: 27vw; }
@@ -685,4 +686,11 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   .notfound__swan { animation: bob 3.6s ease-in-out infinite; transform-origin: 50% 80%; }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
+}
+
+/* Sehr schmale Handys (< 360 px): nur der Schwan, Knöpfe 44 px */
+@media (max-width: 359px) {
+  .brand__text { display: none; }
+  .brand__mark { width: 2.3rem; height: 1.85rem; }
+  .tool-btn, .burger, .header-call { width: 44px; height: 44px; }
 }
