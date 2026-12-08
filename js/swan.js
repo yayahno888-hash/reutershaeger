@@ -193,9 +193,10 @@
     beak.position.set(0.36, -0.025, 0);
     headGroup.add(beak);
 
-    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 14), black);
-    knob.scale.set(1.2, 0.9, 0.8);
-    knob.position.set(0.215, 0.02, 0);
+    // Höcker flach auf der Schnabelwurzel, sonst wirkt er von vorn wie ein Auge
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 14), black);
+    knob.scale.set(1.15, 0.6, 0.62);
+    knob.position.set(0.222, 0.012, 0);
     headGroup.add(knob);
 
     // schwarze Zeichnung zwischen Schnabel und Auge + Augen
@@ -208,21 +209,21 @@
     var white = new THREE.MeshBasicMaterial({ color: 0xffffff });
     [1, -1].forEach(function (side) {
       // Maske: flach, folgt der Wölbung zum Schnabel hin
-      var mx = 0.18, slope = (surfZ(mx - 0.03, 0) - surfZ(mx + 0.03, 0)) / 0.06;
+      var mx = 0.19, slope = (surfZ(mx - 0.03, 0) - surfZ(mx + 0.03, 0)) / 0.06;
       var mask = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), black);
-      mask.scale.set(1.05, 0.5, 0.18);
+      mask.scale.set(1.05, 0.32, 0.18);
       mask.rotation.order = 'YXZ';
       mask.rotation.y = side * Math.atan(slope);
       mask.rotation.z = -0.15;
       mask.position.set(mx, -0.004, side * (surfZ(mx, 0) - 0.0075));
       headGroup.add(mask);
-      var ex = 0.137, ey = 0.012;
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 12), black);
+      var ex = 0.128, ey = 0.016;
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 16, 12), black);
       eye.scale.z = 0.6;
       eye.position.set(ex, ey, side * (surfZ(ex, ey) - 0.003));
       headGroup.add(eye);
-      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 8), white);
-      glint.position.set(ex + 0.005, ey + 0.006, side * (surfZ(ex + 0.005, ey + 0.006) + 0.0062));
+      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.005, 10, 8), white);
+      glint.position.set(ex + 0.005, ey + 0.006, side * (surfZ(ex + 0.005, ey + 0.006) + 0.0068));
       headGroup.add(glint);
     });
     swan.add(headGroup);
