@@ -15,7 +15,7 @@
     var P = '/reutershaeger';
     document.write('<link rel="stylesheet" href="' + P + '/css/style.css">');
     document.addEventListener('DOMContentLoaded', function () {
-      [].forEach.call(document.querySelectorAll('a[href^="/"], link[href^="/"]'), function (a) { a.setAttribute('href', P + a.getAttribute('href')); });
+      [].forEach.call(document.querySelectorAll('a[href^="/"], link[href^="/"]'), function (a) { var h = a.getAttribute('href'); if (h.indexOf(P + '/') !== 0) a.setAttribute('href', P + h); });
     });
   }
 </script>
