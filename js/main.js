@@ -523,6 +523,29 @@
       scrollTrigger: { trigger: el.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
     });
   });
+  // Ausflugsfotos: liegen erst als Stapel in der Mitte und fächern sich beim Scrollen auf
+  var phWrap = $('.outings__photos');
+  if (phWrap) {
+    var phs = $$('.ph', phWrap);
+    // Layout-Maße (offset*) statt getBoundingClientRect: unabhängig von laufenden Transforms
+    var toCenter = function (el, axis) {
+      return axis === 'x'
+        ? phWrap.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2)
+        : phWrap.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
+    };
+    var startRot = [-9, 7, -3], endRot = [-2, 2.5, -1];
+    gsap.fromTo(phs, {
+      x: function (i, el) { return toCenter(el, 'x'); },
+      y: function (i, el) { return toCenter(el, 'y'); },
+      rotation: function (i) { return startRot[i] || 0; },
+      scale: 0.82
+    }, {
+      x: 0, y: 0, scale: 1, ease: 'power2.out',
+      rotation: function (i) { return endRot[i] || 0; },
+      stagger: 0.06,
+      scrollTrigger: { trigger: phWrap, start: 'top 90%', end: 'center 50%', scrub: 0.8, invalidateOnRefresh: true }
+    });
+  }
   gsap.fromTo('.contact__bg img', { scale: 1.2, yPercent: -6 }, {
     scale: 1, yPercent: 6, ease: 'none',
     scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true }
