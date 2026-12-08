@@ -240,13 +240,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .room { overflow: hidden; will-change: clip-path; }
 .room img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; will-change: transform; }
 .room::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(19, 40, 31, 0) 40%, rgba(19, 40, 31, .72) 100%); }
-.rooms__labels { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(2.5rem, 9vh, 6rem); width: min(42rem, 100% - 2 * var(--pad)); color: var(--paper); }
+.room + .room { box-shadow: 0 0 0 1px rgba(251, 248, 241, .35); }
+.rooms__labels { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(2.5rem, 9vh, 6rem); width: min(54rem, 100% - 2 * var(--pad)); color: var(--paper); }
 .room-label { position: absolute; left: 0; bottom: 0; width: 100%; }
 .room-label__idx { display: block; font-size: .8rem; letter-spacing: .2em; margin-bottom: .75rem; color: var(--sage); }
 .room-label h3 {
   font-family: var(--serif); font-weight: 350;
-  font-size: clamp(2.6rem, 7vw, 6.5rem); line-height: .95; letter-spacing: -.03em;
-  margin-bottom: 1rem; text-shadow: 0 2px 30px rgba(0, 0, 0, .25);
+  font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .95; letter-spacing: -.03em;
+  margin-bottom: 1rem; hyphens: manual; text-shadow: 0 2px 30px rgba(0, 0, 0, .25);
 }
 .room-label p { font-size: 1.12rem; max-width: 30rem; color: rgba(251, 248, 241, .92); }
 .rooms__progress { position: absolute; z-index: 2; right: var(--pad); top: 50%; width: 2px; height: 30vh; transform: translateY(-50%); background: rgba(251, 248, 241, .25); }
@@ -263,11 +264,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 7  Ein Tag bei uns ---------- */
 .day { position: relative; background: var(--paper); }
-.day__pin { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--header-h) + 1rem) 0 2.5rem; }
+.day__pin { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--header-h) + .5rem) 0 2rem; }
 .day__head { width: var(--wrap); margin: 0 auto; position: relative; z-index: 2; }
 .day__head .h2 { margin-bottom: .5rem; }
 .day__note { color: var(--muted); }
-.day__sky { position: absolute; left: 0; right: 0; top: calc(var(--header-h) + 1rem); height: 13rem; pointer-events: none; }
+.day__sky { position: relative; width: calc(100% - 2 * var(--pad)); margin: 1.75rem auto 0; height: clamp(5rem, 12vh, 8rem); pointer-events: none; }
 .day__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .day__arc path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .day__arc-bg { stroke: var(--line); stroke-dasharray: 2 8; }
@@ -280,17 +281,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .day__clock { font-family: var(--serif); font-size: .95rem; font-weight: 600; color: #5b3a0a; }
 .day__track {
-  list-style: none; margin: 3rem 0 0; padding: 0 var(--pad);
+  list-style: none; margin: 1.25rem 0 0; padding: 0 var(--pad);
   display: flex; gap: clamp(1rem, 2.5vw, 2rem); width: max-content;
   position: relative; z-index: 2;
 }
 .slot {
-  width: clamp(17rem, 26vw, 23rem); flex-shrink: 0;
+  width: clamp(16.5rem, 23vw, 21rem); flex-shrink: 0;
   background: var(--cream); border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 1px 0 var(--line), 0 20px 40px -28px rgba(19, 40, 31, .4);
 }
-.slot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.slot__body { padding: 1.25rem 1.4rem 1.5rem; }
+.slot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.slot__body { padding: 1.1rem 1.4rem 1.35rem; }
 .slot time { display: block; font-family: var(--serif); font-size: 1.9rem; line-height: 1; color: var(--green); margin-bottom: .5rem; }
 .slot h3 { font-family: var(--serif); font-size: 1.35rem; margin-bottom: .4rem; }
 .slot p { color: var(--muted); font-size: .98rem; }
@@ -310,7 +311,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .svc-group ul { list-style: none; margin: 0; padding: 0; }
 .svc-group li { display: flex; align-items: center; gap: 1rem; padding: .7rem 0; font-size: 1.08rem; border-top: 1px solid var(--line); }
 .svc-group li:first-child { border-top: 0; }
-.svc-group svg { width: 2.6rem; height: 2.6rem; flex-shrink: 0; fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.svc-group .ico { flex-shrink: 0; display: block; }
+.svc-group svg { width: 2.6rem; height: 2.6rem; fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 9  Kosten ---------- */
 .costs {
@@ -448,8 +450,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .loader__swan { stroke-dashoffset: 0; }
+  html:not(.motion-on) *, html:not(.motion-on) *::before, html:not(.motion-on) *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html:not(.motion-on) .loader__swan { stroke-dashoffset: 0; }
 }
 .motion-off *, .motion-off *::before, .motion-off *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 
@@ -485,7 +487,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .house-sketch { display: none; }
   .faq__head { position: static; }
   .rooms__progress { display: none; }
-  .day__sky { height: 8rem; }
   .day__sun { width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; }
   .day__clock { font-size: .78rem; }
   .slot { width: 78vw; }

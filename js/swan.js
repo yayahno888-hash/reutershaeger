@@ -27,14 +27,42 @@
   var smooth = function (a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
 
+  /* Feine Federstruktur als Bump-Map: Reihen kleiner Schuppenbögen */
+  function makeFeatherTexture(THREE) {
+    var c = document.createElement('canvas'); c.width = c.height = 512;
+    var x = c.getContext('2d');
+    x.fillStyle = '#808080'; x.fillRect(0, 0, 512, 512);
+    var sx = 32, sy = 22;
+    for (var row = -1; row < 512 / sy + 1; row++) {
+      for (var col = -1; col < 512 / sx + 1; col++) {
+        var cx = col * sx + (row % 2 ? sx / 2 : 0), cy = row * sy;
+        var g = x.createRadialGradient(cx, cy, 2, cx, cy, sx * 0.62);
+        g.addColorStop(0, 'rgba(150,150,150,1)');
+        g.addColorStop(0.8, 'rgba(128,128,128,1)');
+        g.addColorStop(1, 'rgba(96,96,96,1)');
+        x.fillStyle = g;
+        x.beginPath(); x.arc(cx, cy, sx * 0.62, 0, Math.PI); x.fill();
+      }
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(7, 4);
+    return t;
+  }
+
   /* ---------------- Schwan modellieren ---------------- */
   function buildSwan(THREE) {
     var swan = new THREE.Group();
 
+    var featherTex = makeFeatherTexture(THREE);
     var feather = new THREE.MeshPhysicalMaterial({
       color: 0xf6f2ea, roughness: 0.72, metalness: 0,
-      sheen: 0.8, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xfff1da)
+      sheen: 0.8, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xfff1da),
+      bumpMap: featherTex, bumpScale: 1.2
     });
+    var plume = feather.clone();
+    plume.bumpMap = null;
+    plume.color = new THREE.Color(0xf9f6f0);
     var orange = new THREE.MeshStandardMaterial({ color: 0xe0692e, roughness: 0.45 });
     var black = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.35 });
 
@@ -75,10 +103,30 @@
         a.setXYZ(j, wx, wy, wz);
       }
       g.computeVertexNormals();
+      var grp = new THREE.Group();
       var m = new THREE.Mesh(g, feather);
       m.position.set(-0.18, 0.42, side * 0.43);
       m.rotation.set(side * -0.32, 0, -0.16);
-      return m;
+      grp.add(m);
+      // einzelne Schwungfedern: hinten höher, fächern nach oben auf
+      var N = 8;
+      for (var q = 0; q < N; q++) {
+        var tq = q / (N - 1);
+        var fg = new THREE.SphereGeometry(1, 28, 10);
+        var fa = fg.attributes.position;
+        for (var u = 0; u < fa.count; u++) {
+          v.fromBufferAttribute(fa, u);
+          var tip = Math.max(0, -v.x);                 // spitz zulaufendes Ende nach hinten
+          fa.setXYZ(u, v.x, v.y * (1 - 0.5 * tip), v.z * (1 - 0.75 * tip * tip));
+        }
+        fg.computeVertexNormals();
+        fg.scale(0.42 + 0.42 * tq, 0.045, 0.15 + 0.03 * tq);
+        var f = new THREE.Mesh(fg, plume);
+        f.position.set(0.18 - tq * 1.05, 0.52 + tq * tq * 0.5, side * (0.47 - tq * 0.16));
+        f.rotation.set(side * -(0.42 + tq * 0.25), side * 0.06, -(0.12 + tq * 0.55));
+        grp.add(f);
+      }
+      return grp;
     }
     swan.add(wing(1), wing(-1));
 
@@ -97,7 +145,7 @@
     for (var s = 0; s <= seg; s++) {
       var t = s / seg;
       curve.getPointAt(t, c);
-      var r = lerp(0.27, 0.098, smooth(0, 0.58, t)) + 0.03 * smooth(0.86, 1, t);
+      var r = lerp(0.24, 0.094, smooth(0, 0.58, t)) + 0.03 * smooth(0.86, 1, t);
       for (var k = 0; k <= rad; k++) {
         var idx = s * (rad + 1) + k;
         v.fromBufferAttribute(np, idx).sub(c).multiplyScalar(r);
@@ -133,12 +181,16 @@
     // schwarze Zeichnung zwischen Schnabel und Auge + Augen
     [1, -1].forEach(function (side) {
       var mask = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), black);
-      mask.scale.set(1.4, 0.75, 0.5);
-      mask.position.set(0.17, 0.005, side * 0.078);
+      mask.scale.set(1.25, 0.55, 0.32);
+      mask.position.set(0.175, 0.0, side * 0.082);
+      mask.rotation.z = -0.15;
       headGroup.add(mask);
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), black);
-      eye.position.set(0.12, 0.03, side * 0.1);
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 12, 10), black);
+      eye.position.set(0.135, 0.022, side * 0.104);
       headGroup.add(eye);
+      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      glint.position.set(0.14, 0.028, side * 0.114);
+      headGroup.add(glint);
     });
     swan.add(headGroup);
 
@@ -302,8 +354,9 @@
 
   /* ---------------- Szene ---------------- */
   function create(THREE, canvas) {
-    var reduced = document.documentElement.classList.contains('motion-off') ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cl = document.documentElement.classList;
+    var reduced = cl.contains('motion-off') ||
+      (!cl.contains('motion-on') && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setClearColor(0x000000, 0);
@@ -405,8 +458,8 @@
 
       // Scroll: Kamera schwenkt um den Schwan und kommt näher
       var orbit = -pr * 0.85 + state.sx * 0.06;
-      var dist = lerp(L.dist, L.dist * 0.52, pr);
-      var camH = lerp(L.height, 0.95, pr) + state.sy * 0.12;
+      var dist = lerp(L.dist, L.dist * 0.64, pr);
+      var camH = lerp(L.height, 1.1, pr) + state.sy * 0.12;
       camera.position.set(sx + Math.sin(orbit) * dist, camH, sz + Math.cos(orbit) * dist);
       target.set(lerp(0, sx, pr * 0.9), lerp(L.look, 1.0, pr), lerp(0, sz, pr));
       camera.lookAt(target);

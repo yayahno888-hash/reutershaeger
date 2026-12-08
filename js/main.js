@@ -9,10 +9,13 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Bewegung: Nutzerwahl auf der Seite (an/aus) hat Vorrang vor der Systemeinstellung
+  var systemReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionOn = root.classList.contains('motion-on');
   var motionOff = root.classList.contains('motion-off');
+  var prefersReduced = motionOff || (systemReduced && !motionOn);
   var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
-  var MOTION = !prefersReduced && !motionOff && !!gsap && !!ScrollTrigger;
+  var MOTION = !prefersReduced && !!gsap && !!ScrollTrigger;
   if (MOTION) root.classList.add('motion');
 
   var lenis = null;
@@ -33,12 +36,12 @@
 
   var motionBtn = $('[data-motion-toggle]');
   if (motionBtn) {
-    var isOff = motionOff || prefersReduced;
-    motionBtn.setAttribute('aria-pressed', isOff ? 'true' : 'false');
-    motionBtn.textContent = isOff ? 'Animationen einschalten' : 'Animationen reduzieren';
-    if (prefersReduced && !motionOff) motionBtn.hidden = true; // Systemeinstellung hat Vorrang
+    motionBtn.setAttribute('aria-pressed', prefersReduced ? 'true' : 'false');
+    motionBtn.textContent = prefersReduced ? 'Animationen einschalten' : 'Animationen reduzieren';
     motionBtn.addEventListener('click', function () {
-      store('rtp-motion', motionOff ? null : 'off');
+      // gespeichert wird nur, was von der Systemeinstellung abweicht
+      var wantOn = prefersReduced;
+      store('rtp-motion', wantOn ? (systemReduced ? 'on' : null) : (systemReduced ? null : 'off'));
       window.location.reload();
     });
   }
@@ -256,37 +259,49 @@
   var frames = $$('[data-room]');
   var labels = $$('[data-room-label]');
   if (frames.length) {
-    var DOOR_CLOSED = 'inset(46% 41% 0% 41% round 999px 999px 0px 0px)';
+    // Tür: unsichtbar (Breite 0) -> kleine Bogentür -> ganzer Bildschirm.
+    // Die Tür sitzt dort, wo im vorherigen Foto eine Tür/Öffnung ist (data-door = x in %).
+    var door = function (cx, w, top) {
+      return 'inset(' + top + '% ' + (100 - cx - w) + '% 6% ' + (cx - w) + '% round 999px 999px 0px 0px)';
+    };
     var DOOR_OPEN = 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)';
+    var doorX = frames.map(function (f) { return parseFloat(f.dataset.door) || 50; });
     frames.forEach(function (f, i) {
-      gsap.set(f, { zIndex: i + 1, clipPath: i === 0 ? DOOR_OPEN : DOOR_CLOSED });
+      var prevX = i ? doorX[i - 1] : 50;
+      gsap.set(f, { zIndex: i + 1, clipPath: i === 0 ? DOOR_OPEN : door(prevX, 0, 52) });
+      gsap.set($('img', f), { transformOrigin: doorX[i] + '% 62%' });
     });
     gsap.set(labels, { autoAlpha: 0, y: 40 });
-    gsap.set(labels[0], { autoAlpha: 1, y: 0 });
 
-    // Einflug in den ersten Raum
+    // Einflug in den ersten Raum, Titel erscheint
     gsap.fromTo($('img', frames[0]), { scale: 1.3 }, {
       scale: 1, ease: 'none',
       scrollTrigger: { trigger: '.rooms', start: 'top bottom', end: 'top top', scrub: true }
     });
-    gsap.from(labels[0], { autoAlpha: 0, y: 60, duration: 1, scrollTrigger: { trigger: '.rooms', start: 'top 40%' } });
+    gsap.fromTo(labels[0], { autoAlpha: 0, y: 60 }, {
+      autoAlpha: 1, y: 0, ease: 'none',
+      scrollTrigger: { trigger: '.rooms', start: 'top 55%', end: 'top 5%', scrub: true }
+    });
 
+    var STEP = 1.5;  // pro Raum: 1 Übergang + 0.5 Verweilen mit Titel
     var roomsTl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.1; },
+        trigger: '.rooms', start: 'top top', end: function () { return '+=' + (frames.length - 1) * window.innerHeight * 1.35; },
         pin: '.rooms__pin', scrub: 0.6, anticipatePin: 1,
         onUpdate: function (self) { gsap.set('.rooms__progress span', { scaleY: self.progress }); }
       }
     });
+    roomsTl.to({}, { duration: 0.35 }); // erster Raum: kurz verweilen
     for (var i = 1; i < frames.length; i++) {
-      var at = i - 1;
+      var S = 0.35 + (i - 1) * STEP, cx = doorX[i - 1];
       roomsTl
-        .to($('img', frames[i - 1]), { scale: 1.35, duration: 1 }, at)          // auf die Tür zugehen
-        .fromTo(frames[i], { clipPath: DOOR_CLOSED }, { clipPath: DOOR_OPEN, duration: 0.85, ease: 'power2.inOut' }, at + 0.1)
-        .fromTo($('img', frames[i]), { scale: 1.45 }, { scale: 1, duration: 1 }, at + 0.1)
-        .to(labels[i - 1], { autoAlpha: 0, y: -40, duration: 0.3 }, at + 0.05)
-        .to(labels[i], { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.6);
+        .to(labels[i - 1], { autoAlpha: 0, y: -40, duration: 0.2 }, S)
+        .to($('img', frames[i - 1]), { scale: 1.6, duration: 1 }, S)               // auf die Tür zugehen
+        .fromTo(frames[i], { clipPath: door(cx, 0, 52) }, { clipPath: door(cx, 7, 34), duration: 0.3, ease: 'power2.out' }, S)
+        .fromTo(frames[i], { clipPath: door(cx, 7, 34) }, { clipPath: DOOR_OPEN, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, S + 0.32)
+        .fromTo($('img', frames[i]), { scale: 1.5 }, { scale: 1, duration: 1 }, S)
+        .fromTo(labels[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.3, immediateRender: false }, S + 0.8);
     }
     roomsTl.to({}, { duration: 0.3 }); // kurz stehen bleiben am Ende
   }
@@ -337,7 +352,7 @@
     xPercent: 0, ease: 'none',
     scrollTrigger: { trigger: '.services', start: 'top bottom', end: 'top 20%', scrub: true }
   });
-  $$('.svc-group li svg').forEach(function (svg) {
+  $$('.svc-group .ico').forEach(function (svg) {
     gsap.from(svg, { scale: 0.6, rotate: -12, opacity: 0, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: svg, start: 'top 92%' } });
   });
 
