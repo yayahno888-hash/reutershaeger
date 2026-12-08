@@ -46,6 +46,14 @@
     });
   }
 
+  // Hinweis, wenn das Betriebssystem Animationen abschaltet und noch nichts gewählt wurde
+  var note = $('[data-motion-note]');
+  if (note && systemReduced && !motionOn && !motionOff && window.gsap) {
+    note.hidden = false;
+    $('[data-motion-enable]', note).addEventListener('click', function () { store('rtp-motion', 'on'); window.location.reload(); });
+    $('[data-motion-dismiss]', note).addEventListener('click', function () { store('rtp-motion', 'off'); note.hidden = true; });
+  }
+
   var year = $('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
 
@@ -183,6 +191,10 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+
+  // Gepinnte Szenen: nach dem Neuladen oben beginnen (außer bei Ankerlinks)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) window.scrollTo(0, 0);
 
   if (window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });

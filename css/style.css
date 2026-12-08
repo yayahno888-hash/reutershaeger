@@ -431,6 +431,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .linkish { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .footer__copy { grid-column: 1 / -1; color: var(--muted); margin: 0; border-top: 1px solid var(--line); padding-top: 1.5rem; }
 
+.motion-note {
+  position: fixed; z-index: 90; left: 50%; top: calc(var(--header-h) + .5rem); transform: translateX(-50%);
+  width: max-content; max-width: min(34rem, calc(100% - 2rem));
+  display: flex; align-items: center; gap: .75rem; padding: .7rem .7rem .7rem 1.1rem;
+  background: var(--paper); border-radius: 1rem; box-shadow: 0 1px 0 var(--line), 0 18px 40px -18px rgba(19, 40, 31, .45);
+  font-size: .9rem;
+}
+.motion-note[hidden] { display: none; }
+.motion-note p { margin: 0; }
+.motion-note .btn { flex-shrink: 0; }
+.motion-note__close { flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: transparent; font-size: 1.4rem; line-height: 1; color: var(--muted); }
+.motion-note__close:hover { background: var(--sage-soft); }
+
+/* ohne JavaScript: Räume untereinander statt Durchflug */
+html:not(.js) .rooms__pin { height: auto; }
+html:not(.js) .rooms__frames { position: static; }
+html:not(.js) .room { position: relative; height: 70vh; }
+html:not(.js) .rooms__labels, html:not(.js) .rooms__progress, html:not(.js) .day__sky, html:not(.js) .hero__canvas { display: none; }
+html:not(.js) .hero__fallback { display: block; color: var(--green); }
+html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
+
 /* ---------- 12  Rechtsseiten ---------- */
 .legal { padding: calc(var(--header-h) + 4rem) 0 6rem; }
 .legal .wrap { max-width: 50rem; }
@@ -443,6 +464,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .legal a { color: var(--green-deep); }
 .legal .stand { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
 .legal-page .site-header { background: rgba(246, 240, 228, .92); box-shadow: 0 1px 0 var(--line); }
+.notfound { min-height: 70vh; text-align: center; }
+.notfound .wrap { display: grid; justify-items: center; }
+.notfound__swan { width: 8rem; height: 6.4rem; color: var(--green); margin-bottom: 2rem; }
 .back { display: inline-flex; gap: .5rem; font-weight: 700; color: var(--green-deep); margin-bottom: 2rem; }
 
 /* ---------- Reveal-Grundzustand (nur mit JS) ---------- */
@@ -494,10 +518,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .footer__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
+  :root { --pad: 1.1rem; }
+  .site-header { gap: .5rem; }
+  .brand { gap: .45rem; }
+  .brand__mark { width: 1.9rem; height: 1.55rem; }
   .brand__text span { display: none; }
-  .brand__text em { font-size: 1.15rem; }
-  .hero__title { font-size: 2.4rem; }
-  .hero__actions .btn { flex: 1 1 100%; }
+  .brand__text em { font-size: 1.1rem; }
+  .header-tools { gap: .4rem; }
+  .tool-btn, .burger, .header-call { width: 2.65rem; height: 2.65rem; }
+  .hero__giant { top: 11%; font-size: 27vw; }
+  .hero__content { bottom: 1.5rem; }
+  .hero__content .eyebrow { margin-bottom: .75rem; font-size: .72rem; }
+  .hero__title { font-size: 2.3rem; margin-bottom: .75rem; }
+  .hero__lead { font-size: .98rem; line-height: 1.5; }
+  .hero__actions { margin-top: 1.1rem; gap: .5rem; flex-wrap: nowrap; }
+  .hero__actions .btn { flex: 1 1 auto; padding: .7rem .9rem; font-size: .92rem; min-height: 3rem; }
+  .hide-s { display: none; }
   .faq__list summary { padding-right: 3rem; }
   .faq__list details > div { padding-right: 0; }
 }

@@ -431,10 +431,10 @@
       var a = state.w / state.h;
       var portrait = a < 0.9;
       return {
-        dist: portrait ? lerp(15.5, 11, smooth(0.45, 0.9, a)) : 9.6,
-        swanX: portrait ? 0 : 1.15,
+        dist: portrait ? lerp(14.5, 11, smooth(0.45, 0.9, a)) : 9.6,
+        swanX: portrait ? -0.15 : 1.15,
         height: portrait ? 1.6 : 1.35,
-        look: portrait ? 0.62 : 0.5
+        look: portrait ? lerp(0.05, 0.5, smooth(0.45, 0.9, a)) : 0.5
       };
     }
 
