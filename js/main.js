@@ -232,12 +232,16 @@
   /* ---------- Hero: gepinnt, Kamera fliegt um den Schwan ---------- */
   var heroTl = gsap.timeline({
     scrollTrigger: {
-      trigger: '.hero', start: 'top top', end: '+=110%', pin: '.hero__stage', scrub: true,
+      trigger: '.hero', start: 'top top', end: '+=110%', pin: '.hero__stage', scrub: true, invalidateOnRefresh: true,
       onUpdate: function (self) { if (swan) swan.setProgress(self.progress); }
     }
   });
   heroTl
-    .fromTo(giantChars, { yPercent: 0 }, { yPercent: 210, ease: 'power2.in', duration: 0.5, stagger: { each: 0.025, from: 'edges' }, immediateRender: false }, 0)
+    // eigene Eigenschaft (y in px) – das Intro animiert yPercent, so kommen sich beide nie in die Quere
+    .fromTo(giantChars, { y: 0 }, {
+      y: function (i, el) { return el.offsetHeight * 2.1; },
+      ease: 'power2.in', duration: 0.5, stagger: { each: 0.025, from: 'edges' }, immediateRender: false
+    }, 0)
     .to('.hero__giant', { opacity: 0, ease: 'none', duration: 0.12 }, 0.6)
     .to('.hero__content', { y: -80, opacity: 0, ease: 'none', duration: 0.6 }, 0.05)
     .to(['.hero__facts', '.hero__scroll'], { opacity: 0, ease: 'none', duration: 0.3 }, 0);
