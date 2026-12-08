@@ -713,3 +713,8 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (max-width: 600px) and (max-height: 700px) {
   .no-webgl .hero__fallback { display: none; }
 }
+
+/* Tagesablauf untereinander (statisch, ohne JS, Handy quer): ab 600 px zwei Karten nebeneinander */
+@media (min-width: 600px) and (max-width: 1100px) {
+  .static-day .slot, html:not(.js) .slot { width: calc(50% - clamp(1rem, 2.5vw, 2rem) / 2); }
+}

@@ -487,6 +487,11 @@
 
   /* ---------- Ein Tag bei uns: horizontale Zeitleiste mit Sonnenbogen ---------- */
   var track = $('.day__track');
+  // Sehr niedrige Fenster (Handy quer): gepinnte Zeitleiste hätte die Karten unter dem Rand -> Karten untereinander
+  if (track && window.innerHeight < 520) {
+    root.classList.add('static-day');
+    track = null;
+  }
   if (track) {
     var arcPath = $('.day__arc-fg');
     var arcLen = arcPath.getTotalLength();
