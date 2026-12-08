@@ -327,6 +327,7 @@
     'uniform vec3 uShallow;',
     'uniform vec3 uHorizon;',
     'uniform vec3 uSun;',
+    'uniform vec4 uDrops[4];',
     'varying vec3 vWorld;',
     'vec2 waveGrad(vec2 p, float t){',
     '  vec2 g = vec2(0.0);',
@@ -345,6 +346,19 @@
     '  vec2 dv = p - uSwan; float d = length(dv) + 1e-4;',
     '  float ring = cos(d*7.5 - uTime*2.1) * exp(-d*0.75) * smoothstep(0.9, 1.6, d);',
     '  g += (dv/d) * ring * 0.42;',
+    '  // Tropfen-Kreise (Klick/Tipp aufs Wasser, ab und zu ein Fisch)',
+    '  float dropGlow = 0.0;',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 dr = uDrops[i];',
+    '    float age = uTime - dr.z;',
+    '    if (age > 0.0 && age < 6.0) {',
+    '      vec2 q = p - dr.xy; float dq = length(q) + 1e-4;',
+    '      float x = dq - age * 1.35;',
+    '      float w = sin(x * 9.0) * exp(-x * x * 2.2) * exp(-age * 0.7) * dr.w;',
+    '      g += (q / dq) * w * 1.7;',
+    '      dropGlow += w;',
+    '    }',
+    '  }',
     '  vec3 n = normalize(vec3(-g.x, 1.0, -g.y));',
     '  vec3 v = normalize(uCam - vWorld);',
     '  float fres = 0.04 + 0.96*pow(1.0 - max(dot(n, v), 0.0), 4.0);',
@@ -359,6 +373,7 @@
     '  float spec = pow(max(dot(n, h), 0.0), 220.0);',
     '  col += vec3(1.0, 0.92, 0.75) * spec * 1.4 * calm;',
     '  col += vec3(0.06) * smoothstep(0.25, 0.9, ring) * calm;',
+    '  col += vec3(0.11) * clamp(dropGlow, -0.6, 1.0) * calm;',
     '  // Kontakt am Schwan: weicher Schatten + feine helle Kante (elliptisch, dreht mit)',
     '  vec2 sd = vec2(dot(dv, uSwanDir), dot(dv, vec2(-uSwanDir.y, uSwanDir.x)));',
     '  float e = length(vec2(sd.x / 1.45, sd.y / 0.74));',
@@ -422,9 +437,18 @@
         uDeep: { value: new THREE.Color(0x9dbdb3) },
         uShallow: { value: new THREE.Color(0xcfdcd1) },
         uHorizon: { value: new THREE.Color(0xe4e6d8) },
-        uSun: { value: new THREE.Vector3(0.35, 0.55, -0.75).normalize() }
+        uSun: { value: new THREE.Vector3(0.35, 0.55, -0.75).normalize() },
+        uDrops: { value: [0, 1, 2, 3].map(function () { return new THREE.Vector4(0, 0, -100, 0); }) }
       }
     });
+    var dropIdx = 0, nextFish = 6;
+    function addDrop(x, z, strength) {
+      waterMat.uniforms.uDrops.value[dropIdx].set(x, z, state.time, strength);
+      dropIdx = (dropIdx + 1) % 4;
+      if (!state.running) render(0);
+    }
+    var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+    var waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     var water = new THREE.Mesh(new THREE.PlaneGeometry(240, 240, 1, 1), waterMat);
     water.rotation.x = -Math.PI / 2;
     scene.add(water);
@@ -534,6 +558,11 @@
       if (!state.running) return;
       var dt = Math.min(clock.getDelta(), 0.05);
       state.time += dt;
+      // ab und zu springt ein Fisch: kleiner Kreis irgendwo im Blickfeld
+      if (state.time > nextFish) {
+        nextFish = state.time + 5 + Math.random() * 6;
+        addDrop(swan.position.x + (Math.random() * 2 - 1) * 4, swan.position.z + 1 + Math.random() * 3, 0.45);
+      }
       render(dt);
       requestAnimationFrame(loop);
     }
@@ -557,6 +586,16 @@
     return {
       setProgress: function (p) { state.progress = p; if (!state.running) render(0); },
       setPointer: function (x, y) { state.px = x; state.py = y; },
+      // Klick/Tipp: Bildschirmpunkt -> Wasserfläche -> Kreiswelle
+      ripple: function (clientX, clientY) {
+        var r = canvas.getBoundingClientRect();
+        ndc.set((clientX - r.left) / r.width * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        if (!raycaster.ray.intersectPlane(waterPlane, hit)) return false;
+        if (hit.distanceTo(camera.position) > 40) return false;
+        addDrop(hit.x, hit.z, 1.0);
+        return true;
+      },
       setReduced: function (r) { reduced = r; if (r) stop(); else if (state.visible) start(); },
       renderer: renderer
     };

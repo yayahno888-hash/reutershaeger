@@ -228,6 +228,13 @@
       if (!swan) return;
       swan.setPointer(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
     }, { passive: true });
+    // Klick/Tipp aufs Wasser zieht Kreise (nicht auf Links, Knöpfen oder Text)
+    var stage = $('.hero__stage');
+    stage && stage.addEventListener('pointerdown', function (e) {
+      if (!swan || !swan.ripple || e.button > 0) return;
+      if (e.target.closest('a, button, h1, p, li, .eyebrow')) return;
+      swan.ripple(e.clientX, e.clientY);
+    });
   }
 
   /* ---------- Loader ---------- */

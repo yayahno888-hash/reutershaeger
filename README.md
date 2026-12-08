@@ -7,7 +7,7 @@ Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu
 
 | Bereich | Inhalt |
 |---|---|
-| Hero | Schwan aus dem Logo in Echtzeit-3D (three.js) auf einem Teich mit echter Spiegelung, Wellen, Seerosen und Schilf. Beim Scrollen schwenkt die Kamera um den Schwan. |
+| Hero | Schwan aus dem Logo in Echtzeit-3D (three.js) auf einem Teich mit echter Spiegelung, Wellen, Seerosen und Schilf. Beim Scrollen schwenkt die Kamera um den Schwan. Ein Klick oder Tipp aufs Wasser zieht Kreise, ab und zu springt ein Fisch. |
 | Willkommen | Leitsatz, Wort für Wort eingeblendet, und die drei Werte aus dem alten Text (Respekt, Akzeptanz & Toleranz, Wertschätzung). |
 | Räume | Durchflug durch sechs Räume: Jede neue Aufnahme öffnet sich als Bogentür an der Stelle, an der im vorherigen Foto eine Tür ist. |
 | Ein Tag bei uns | Horizontale Zeitleiste 08:00–16:00, eine Sonne wandert mit Uhrzeit über den Bogen. |
