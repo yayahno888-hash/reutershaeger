@@ -453,15 +453,31 @@
   if (track) {
     var arcPath = $('.day__arc-fg');
     var arcLen = arcPath.getTotalLength();
-    arcPath.style.strokeDasharray = arcLen;
-    arcPath.style.strokeDashoffset = arcLen;
     var sunEl = $('.day__sun'), clockEl = $('.day__clock'), sky = $('.day__sky');
+    // Der Bogen ist mit preserveAspectRatio="none" gestreckt und hat non-scaling-stroke:
+    // Strichmuster zählen dann in Bildschirm-Pixeln, also die Länge auf dem Bildschirm messen.
+    var screenLen = 0, screenW = -1, screenH = -1;
+    var measureArc = function () {
+      var w = sky.clientWidth, h = sky.clientHeight;
+      if (w === screenW && h === screenH) return;
+      screenW = w; screenH = h; screenLen = 0;
+      var prev = null;
+      for (var k = 0; k <= 60; k++) {
+        var q = arcPath.getPointAtLength(arcLen * k / 60);
+        var x = q.x / 1000 * w, y = q.y / 220 * h;
+        if (prev) screenLen += Math.hypot(x - prev[0], y - prev[1]);
+        prev = [x, y];
+      }
+      screenLen = Math.ceil(screenLen) + 2;
+      arcPath.style.strokeDasharray = screenLen + ' ' + screenLen * 2;
+    };
 
     var placeSun = function (p) {
+      measureArc();
       var pt = arcPath.getPointAtLength(arcLen * p);
       var w = sky.clientWidth, h = sky.clientHeight;
       gsap.set(sunEl, { x: pt.x / 1000 * w, y: pt.y / 220 * h });
-      arcPath.style.strokeDashoffset = arcLen * (1 - p);
+      arcPath.style.strokeDashoffset = screenLen * (1 - p);
       var minutes = 8 * 60 + Math.round(p * 8 * 60 / 15) * 15;
       clockEl.textContent = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
     };
@@ -501,10 +517,25 @@
   /* ---------- Schritte: Linie verbindet die Nummern ---------- */
   var stepLine = $('.steps__line path');
   if (stepLine && stepLine.getTotalLength) {
-    var sl = stepLine.getTotalLength();
-    gsap.fromTo(stepLine, { strokeDasharray: sl, strokeDashoffset: sl }, {
+    // gestrecktes SVG + non-scaling-stroke: Strichlänge in Bildschirm-Pixeln messen
+    var stepLen = function () {
+      var m = stepLine.getScreenCTM(), total = stepLine.getTotalLength();
+      if (!m) return total;
+      var len = 0, prev = null;
+      for (var k = 0; k <= 60; k++) {
+        var q = stepLine.getPointAtLength(total * k / 60);
+        var x = q.x * m.a, y = q.y * m.d;
+        if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
+        prev = [x, y];
+      }
+      return Math.ceil(len) + 2;
+    };
+    gsap.fromTo(stepLine, {
+      strokeDasharray: function () { var l = stepLen(); return l + ' ' + l * 2; },
+      strokeDashoffset: function () { return stepLen(); }
+    }, {
       strokeDashoffset: 0, ease: 'none',
-      scrollTrigger: { trigger: '.steps__track', start: 'top 80%', end: 'top 35%', scrub: true }
+      scrollTrigger: { trigger: '.steps__track', start: 'top 80%', end: 'top 35%', scrub: true, invalidateOnRefresh: true }
     });
   }
   gsap.from('.step__num', {
