@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: .75rem;
   margin: 0 0 1.25rem;
-  font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  font-size: .875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: var(--green);
 }
 .eyebrow::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; }
@@ -318,7 +318,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .house-sketch .thin { stroke-dasharray: 3 6; opacity: .6; }
 .services__lists { display: grid; gap: 1.25rem; }
 .svc-group { background: rgba(251, 248, 241, .85); border-radius: var(--radius); padding: 1.6rem 1.75rem; box-shadow: 0 1px 0 var(--line); }
-.svc-group h3 { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--clay); margin-bottom: .75rem; }
+.svc-group h3 { font-size: .875rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--clay); margin-bottom: .75rem; }
 .svc-group ul { list-style: none; margin: 0; padding: 0; }
 .svc-group li { display: flex; align-items: center; gap: 1rem; padding: .7rem 0; font-size: 1.08rem; border-top: 1px solid var(--line); }
 .svc-group li:first-child { border-top: 0; }
@@ -353,7 +353,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .calc__plus { color: var(--clay); font-weight: 700; }
 .calc__bar { height: .6rem; background: var(--sand); border-radius: 1rem; overflow: hidden; margin: 1.25rem 0; }
 .calc__bar span { display: block; height: 100%; width: 35%; background: linear-gradient(90deg, var(--green), #4f9a7c); border-radius: inherit; transition: width .8s var(--ease); }
-.calc__fine { font-size: .85rem; color: var(--muted); }
+.calc__fine { font-size: .9rem; color: var(--muted); }
 
 /* So geht es los */
 .steps { padding: clamp(6rem, 14vh, 9rem) 0 0; }
@@ -387,7 +387,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .team__grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem .9rem; }
   .person__img { margin-bottom: .6rem; }
   .person h3 { font-size: 1.15rem; }
-  .person p { font-size: .85rem; line-height: 1.4; }
+  .person p { font-size: .9rem; line-height: 1.4; }
 }
 
 .outings { padding: 0 0 clamp(6rem, 14vh, 10rem); overflow: hidden; }
@@ -449,7 +449,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .contact__phone:hover { background-size: 100% 2px; }
 .contact__mail { display: block; font-size: min(1.15rem, 4.1vw); color: var(--sage); overflow-wrap: anywhere; }
 .contact__facts { margin: 0; display: grid; gap: 1.5rem; }
-.contact__facts dt { font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage); margin-bottom: .3rem; }
+.contact__facts dt { font-size: .85rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage); margin-bottom: .3rem; }
 .contact__facts dd { margin: 0; font-size: 1.1rem; }
 .contact__links { display: flex; flex-wrap: wrap; gap: .6rem; }
 
@@ -574,7 +574,7 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .tool-btn, .burger, .header-call { width: 2.65rem; height: 2.65rem; }
   .hero__giant { top: 11%; font-size: 27vw; }
   .hero__content { bottom: 1.5rem; }
-  .hero__content .eyebrow { margin-bottom: .75rem; font-size: .72rem; }
+  .hero__content .eyebrow { margin-bottom: .75rem; font-size: .8rem; letter-spacing: .1em; }
   .hero__title { font-size: 2.3rem; margin-bottom: .75rem; }
   .hero__lead { font-size: .98rem; line-height: 1.5; }
   .hero__actions { margin-top: 1.1rem; gap: .5rem; flex-wrap: nowrap; }
@@ -737,3 +737,8 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (max-width: 1100px) {
   .site-header.is-scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(246, 240, 228, .97); }
 }
+
+/* Überschriften ausgewogen umbrechen (kein einzelnes Wort in der letzten Zeile), Fließtext ohne Schusterjungen */
+h1, h2, h3, .h2, .eyebrow, summary { text-wrap: balance; }
+p, dd, li { text-wrap: pretty; }
+.hero__giant, .hero__giant * { text-wrap: nowrap; }
