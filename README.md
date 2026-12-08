@@ -42,6 +42,7 @@ Zielgruppe sind ältere Menschen und ihre Angehörigen, oft mit älteren Handys:
 - Der Inhalt erscheint, ohne auf das 3D-Modell zu warten (gemessen mit Kompression, 390 px Breite: 4G ca. 1,5 s, langsames 4G mit schwacher CPU ca. 2,7 s, 3G ca. 4,4 s). Der Schwan blendet weich ein, sobald er fertig ist.
 - Auf Handys im Querformat stehen Hero und Tagesablauf so, dass nichts unter dem Bildrand verschwindet.
 - Der Start blockiert das Handy nicht: Shader werden im Hintergrund kompiliert (`compileAsync`), die Scroll-Szenen unterhalb des ersten Bildschirms werden nacheinander mit Pausen eingerichtet. Bei vierfach gedrosselter CPU sank die Blockierzeit dadurch von ca. 4,9 s auf unter 1 s.
+- PageSpeed Insights (Lighthouse 13, 08.12.2026, Live-Demo): Handy 98 / 100 / 100 / 100, Desktop 99 / 100 / 100 / 100 (Leistung / Barrierefreiheit / Best Practices / SEO). Hinweis: Die Testserver von PageSpeed haben keine Grafikkarte und bekommen deshalb den Logo-Schwan; auf Geräten mit Grafikkarte läuft das 3D.
 - Zum Testen lässt sich die Stufe erzwingen: `?gfx=0` (voll), `?gfx=1` (sparsam), `?gfx=2` (Standbild).
 
 ## Datenschutz-Technik
