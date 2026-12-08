@@ -13,14 +13,17 @@ Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu
 | Ein Tag bei uns | Horizontale Zeitleiste 08:00–16:00, eine Sonne wandert mit Uhrzeit über den Bogen. |
 | Leistungen | Die neun Leistungen der alten Seite in drei Gruppen, Strichzeichnung des Hauses. |
 | Kosten | Rechner: Pflegegrad wählen → Budget nach § 41 SGB XI (Stand 2026), Hinweis Entlastungsbetrag 131 €. |
+| So geht es los | Drei Schritte zum ersten Tag (Anrufen, Kennenlernen, Der erste Tag), Verbindungslinie zeichnet sich beim Scrollen. |
 | Team, Ausflüge, FAQ, Kontakt | Fotos und Funktionen des Teams, Ausflüge, sieben Fragen von Angehörigen, große Telefonnummer. |
 
 ## Barrierefreiheit (Zielgruppe 60+ und Angehörige)
 
 - Schrift Atkinson Hyperlegible (für Menschen mit Sehschwäche entwickelt), Grundgröße 18 px, Knopf **A+** vergrößert alles um ca. 17 %.
 - Hoher Kontrast (Fließtext > 7:1), große Klickflächen, sichtbarer Tastaturfokus, „Zum Inhalt springen“.
-- `prefers-reduced-motion` wird respektiert: dann keine gepinnten Szenen, Räume und Tagesablauf stehen untereinander. Ein Hinweis unten links bietet „Einschalten“ an; im Footer lässt sich die Wahl jederzeit ändern.
+- `prefers-reduced-motion` wird respektiert: dann keine gepinnten Szenen, Räume und Tagesablauf stehen untereinander. Ein Hinweis oben unter der Kopfzeile bietet „Einschalten“ an; im Footer lässt sich die Wahl jederzeit ändern.
 - Ohne JavaScript bleibt alles lesbar.
+- Knopf „Nach oben“ unten rechts, FAQ klappen weich auf (bei reduzierter Bewegung sofort).
+- Druckansicht: Beim Drucken erscheinen nur Willkommen, Leistungen, Kosten, Schritte, alle FAQ-Antworten und Kontakt, schwarz auf weiß. Gedacht für Angehörige, die sich die Infos ausdrucken.
 
 ## Datenschutz-Technik
 
@@ -70,4 +73,5 @@ Dann http://localhost:5517 öffnen. (Der einfache Python-Server zeigt keine eige
    - Raumnamen (Wohnstube, Wohlfühlecke) und kurze Raumtexte,
    - „Hilfe beim Ein- und Aussteigen“ beim Fahrdienst.
 6. **Domain**: Nach dem Umzug `og:image`, `canonical` und `sitemap.xml` prüfen (zeigen auf `https://www.reutershaeger-tagespflege.de/`).
-7. **Pflegekassen-Beträge**: Stand 2026 (gültig seit 01.01.2025, nächste Anpassung voraussichtlich 2028). Bei Gesetzesänderungen `BUDGET` in `js/main.js` und den Text im Abschnitt Kosten anpassen.
+7. **FAQ ändern**: Die Fragen stehen zusätzlich als strukturierte Daten (`FAQPage`, JSON-LD) im `<head>` von `index.html`. Bei Änderungen beide Stellen anpassen.
+8. **Pflegekassen-Beträge**: Stand 2026 (gültig seit 01.01.2025, nächste Anpassung voraussichtlich 2028). Bei Gesetzesänderungen `BUDGET` in `js/main.js` und den Text im Abschnitt Kosten anpassen.
