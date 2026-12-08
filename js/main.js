@@ -177,6 +177,12 @@
     var setGrade = function (g, animate) {
       $$('[data-grade]', calc).forEach(function (b) { b.setAttribute('aria-checked', b.dataset.grade === String(g) ? 'true' : 'false'); });
       var val = BUDGET[g];
+      var live = $('[data-calc-live]', calc);
+      if (live && animate) {
+        live.textContent = 'Pflegegrad ' + g + ': ' + (g === 1
+          ? 'noch kein eigenes Tagespflege-Budget, Entlastungsbetrag 131 Euro im Monat.'
+          : fmt(val) + ' Euro im Monat für die Tagespflege, dazu 131 Euro Entlastungsbetrag.');
+      }
       if (g === 1) {
         amountWrap.classList.add('is-text');
         amountWrap.innerHTML = 'Noch kein eigenes Tagespflege-Budget';
