@@ -2,3 +2,4 @@ _raw/
 node_modules/
 .playwright-mcp/
 *.log
+shots/

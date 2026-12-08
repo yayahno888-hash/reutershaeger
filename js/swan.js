@@ -391,7 +391,17 @@
     var reduced = cl.contains('motion-off') ||
       (!cl.contains('motion-on') && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'default' });
+    // Qualitätsstufen: 0 = voll, 1 = sparsam (DPR 1, kleine Spiegelung, 30 fps), 2 = Standbild (nur beim Scrollen neu)
+    // Schwache Geräte starten gleich sparsam; ruckelt es trotzdem, wird automatisch heruntergeschaltet.
+    var nav = navigator, mobile = window.matchMedia('(pointer: coarse)').matches;
+    var weak = (nav.deviceMemory && nav.deviceMemory <= 3) ||
+      (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) ||
+      (nav.connection && nav.connection.saveData);
+    var quality = weak ? 1 : 0;
+    var forced = /[?&]gfx=(\d)/.exec(location.search);
+    if (forced) quality = Math.min(2, +forced[1]);
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: quality === 0 && !mobile, alpha: true, powerPreference: 'default' });
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -420,7 +430,7 @@
     scene.add(motes);
 
     // Spiegelung in halber Auflösung
-    var rt = new THREE.WebGLRenderTarget(512, 512, { samples: 2 });
+    var rt = new THREE.WebGLRenderTarget(512, 512, { samples: quality === 0 ? 2 : 0 });
     var reflClear = new THREE.Color(0xf1e9d8).convertSRGBToLinear();
     var clipAbove = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0);
 
@@ -460,12 +470,13 @@
     function resize() {
       var w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
       state.w = w; state.h = h;
-      var dpr = Math.min(window.devicePixelRatio || 1, w < 800 ? 1.5 : 1.75);
+      var dpr = Math.min(window.devicePixelRatio || 1, quality > 0 ? 1 : (w < 800 ? 1.5 : 1.75));
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       camera.aspect = reflCam.aspect = w / h;
       camera.updateProjectionMatrix();
-      rt.setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
+      var rs = quality > 0 ? 0.33 : 0.5;
+      rt.setSize(Math.round(w * dpr * rs), Math.round(h * dpr * rs));
       render(0);
     }
 
@@ -554,9 +565,44 @@
       renderer.render(scene, camera);
     }
 
+    // Bildraten-Wächter: misst echte Frame-Zeiten und schaltet bei Ruckeln eine Stufe herunter
+    var perf = { frames: 0, slow: 0, awful: 0, bad: 0, warm: 0, acc: 0 };
+    function setQuality(q) {
+      quality = q;
+      document.documentElement.dataset.gfx = q;
+      if (q >= 2) { stop(); reduced = true; }
+      resize();
+    }
+    function watch(raw) {
+      if (quality >= 2 || forced) return;
+      // > 0,4 s: Fenster im Hintergrund / gedrosselt – sagt nichts über das Gerät
+      if (raw > 0.4) return;
+      perf.warm += raw;
+      if (perf.warm < 1.5) return;            // Ladephase ignorieren
+      perf.frames++;
+      if (raw > (quality === 0 ? 0.025 : 0.05)) perf.slow++;
+      if (raw > 0.1) perf.awful++;
+      if (perf.frames < 45) return;
+      var slowShare = perf.slow / perf.frames, awfulShare = perf.awful / perf.frames;
+      perf.frames = perf.slow = perf.awful = 0;
+      // zweimal hintereinander überwiegend langsame Bilder -> eine Stufe runter
+      perf.bad = slowShare > 0.5 ? perf.bad + 1 : 0;
+      if (awfulShare > 0.5) { setQuality(2); return; }   // meist unter 10 fps: gleich Standbild
+      if (perf.bad >= 2) { perf.bad = 0; perf.warm = 0; setQuality(quality + 1); }
+    }
+
     function loop() {
       if (!state.running) return;
-      var dt = Math.min(clock.getDelta(), 0.05);
+      var raw = clock.getDelta();
+      if (quality === 1) {
+        // auf 30 fps begrenzen: halbe Arbeit für die Grafikeinheit
+        perf.acc += raw;
+        if (perf.acc < 1 / 31) { requestAnimationFrame(loop); return; }
+        raw = perf.acc; perf.acc = 0;
+      }
+      watch(raw);
+      if (!state.running) return;
+      var dt = Math.min(raw, 0.05);
       state.time += dt;
       // ab und zu springt ein Fisch: kleiner Kreis irgendwo im Blickfeld
       if (state.time > nextFish) {
@@ -587,6 +633,8 @@
     });
 
     state.time = 4; // nicht bei t=0 starten, damit die Wellen schon laufen
+    document.documentElement.dataset.gfx = quality;
+    if (quality >= 2) reduced = true;
     resize();
     start();
 
