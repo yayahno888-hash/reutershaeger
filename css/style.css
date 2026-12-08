@@ -381,6 +381,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .person h3 { font-family: var(--serif); font-size: 1.45rem; line-height: 1.2; }
 .person p { color: var(--muted); font-size: .95rem; }
 .person--lead h3 { color: var(--green-deep); }
+@media (max-width: 560px) {
+  .team__grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem .9rem; }
+  .person__img { margin-bottom: .6rem; }
+  .person h3 { font-size: 1.15rem; }
+  .person p { font-size: .85rem; line-height: 1.4; }
+}
 
 .outings { padding: 0 0 clamp(6rem, 14vh, 10rem); overflow: hidden; }
 .marquee { overflow: hidden; padding: 1rem 0 3.5rem; }
@@ -439,7 +445,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: background-size .6s var(--ease);
 }
 .contact__phone:hover { background-size: 100% 2px; }
-.contact__mail { display: block; font-size: 1.15rem; color: var(--sage); word-break: break-word; }
+.contact__mail { display: block; font-size: min(1.15rem, 4.1vw); color: var(--sage); overflow-wrap: anywhere; }
 .contact__facts { margin: 0; display: grid; gap: 1.5rem; }
 .contact__facts dt { font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage); margin-bottom: .3rem; }
 .contact__facts dd { margin: 0; font-size: 1.1rem; }
