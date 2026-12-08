@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .nav { margin-left: auto; }
 .nav ul { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
-.nav a { display: block; padding: .5rem .75rem; border-radius: 999px; text-decoration: none; font-size: .92rem; font-weight: 700; color: var(--ink); transition: background .2s; }
+.nav a { display: block; padding: .5rem .75rem; border-radius: 999px; text-decoration: none; font-size: .92rem; font-weight: 700; white-space: nowrap; color: var(--ink); transition: background .2s; }
 .nav a:hover, .nav a.is-active { background: rgba(44, 106, 83, .1); color: var(--green-deep); }
 .nav__phone-mobile { display: none !important; }
 
@@ -180,7 +180,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute; left: 0; right: 0; top: 17%;
   margin: 0; text-align: center; white-space: nowrap;
   font-family: var(--serif); font-weight: 300;
-  font-size: 15.5vw; line-height: .8; letter-spacing: -.045em;
+  font-size: min(15.5vw, 25vh); line-height: .8; letter-spacing: -.045em;
   font-variation-settings: "opsz" 144, "SOFT" 100;
   color: var(--green);
   pointer-events: none; user-select: none;
@@ -514,6 +514,7 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
 
 /* ---------- Mobil ---------- */
 @media (max-width: 1100px) {
+  .hero__facts { display: none; }
   .nav { position: fixed; inset: 0; z-index: -1; background: var(--cream); padding: calc(var(--header-h) + 2rem) var(--pad) 2rem; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
   .nav.is-open { opacity: 1; visibility: visible; }
   .nav ul { flex-direction: column; gap: .25rem; }
@@ -529,12 +530,15 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
   .header-call svg { width: 1.2rem; height: 1.2rem; }
 }
 
+@media (max-width: 600px) {
+  .hero__giant { top: 13%; font-size: 29vw; line-height: .78; }
+  .hero__giant > span { display: block; }
+}
+
 @media (max-width: 900px) {
   :root { --header-h: 4.25rem; }
   .brand__mark { width: 2.2rem; height: 1.8rem; }
   .brand__text { font-size: 1rem; }
-  .hero__giant { top: 13%; font-size: 29vw; line-height: .78; }
-  .hero__giant > span { display: block; }
   .hero__facts { display: none; }
   .badge { width: 6.5rem; top: -4.75rem; }
   .statement { max-width: none; }
@@ -628,3 +632,23 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
 html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (prefers-reduced-motion: no-preference) { html:not(.motion-off) .open-status.is-open::before { animation: openPulse 2.2s ease-out infinite; } }
 @media print { .open-status { display: none !important; } }
+
+@media (min-width: 561px) and (max-width: 900px) {
+  .team__grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* schmale Desktops (1101–1380 px): Navigation kompakter, Telefon nur als Symbol */
+@media (min-width: 1101px) and (max-width: 1380px) {
+  .nav ul { gap: 0; }
+  .nav a { padding: .5rem .55rem; font-size: .88rem; }
+  .header-call { white-space: nowrap; }
+}
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .header-call span { display: none; }
+  .header-call { width: 3rem; height: 3rem; min-height: 0; padding: 0; }
+}
+
+/* niedrige Bildschirme (Laptops 720–800 px hoch): Riesenschrift etwas höher, damit sie den Text nicht berührt */
+@media (min-width: 601px) and (max-height: 820px) {
+  .hero__giant { top: 12%; font-size: min(15.5vw, 23vh); }
+}
