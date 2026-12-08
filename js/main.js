@@ -358,6 +358,42 @@
       word.appendChild(c); giantChars.push(c);
     });
   });
+  // Die Riesenschrift steht ganz über der Horizontlinie (auch die Unterlängen von g und p).
+  // swan.js meldet, wo der Horizont liegt; wir messen die echte Schrift und schieben sie notfalls höher.
+  var giant = $('.hero__giant'), horizonY = 0, measureCtx = null;
+  function fitGiant() {
+    if (!giant || !horizonY || !giant.lastElementChild) return;
+    giant.style.top = ''; giant.style.fontSize = '';
+    var stage = giant.offsetParent || giant.parentElement;
+    var sr = stage.getBoundingClientRect();
+    var minTop = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 4.5) * 16 * 0.9;
+    for (var pass = 0; pass < 2; pass++) {
+      var cs = getComputedStyle(giant), fs = parseFloat(cs.fontSize);
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+      measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+      var word = giant.lastElementChild, ch = word.firstElementChild || word;
+      var m = measureCtx.measureText(word.textContent);
+      var saved = ch.style.transform; ch.style.transform = 'none';
+      var range = document.createRange(); range.selectNodeContents(ch);
+      var rr = range.getBoundingClientRect();
+      ch.style.transform = saved;
+      if (!rr.height) return;
+      // Range-Rechteck = Inhaltsbereich der Schrift: oben = Grundlinie − Oberlänge der Schrift
+      var inkBottom = rr.top - sr.top + m.fontBoundingBoxAscent + m.actualBoundingBoxDescent;
+      var over = inkBottom - (horizonY - Math.max(10, sr.height * 0.015));
+      if (over <= 0) return;
+      var top = giant.offsetTop - over;
+      if (top >= minTop) { giant.style.top = top + 'px'; return; }
+      // passt nicht mehr unter die Kopfzeile: oben anlegen und Schrift entsprechend kleiner machen
+      giant.style.top = minTop + 'px';
+      var room = horizonY - Math.max(10, sr.height * 0.015) - minTop;
+      giant.style.fontSize = Math.max(fs * 0.6, fs * room / Math.max(1, inkBottom - giant.offsetTop)) + 'px';
+    }
+  }
+  window.addEventListener('swan:horizon', function (e) { horizonY = e.detail; fitGiant(); });
+  if (window.swanHorizon) { horizonY = window.swanHorizon; fitGiant(); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGiant);
+
   if (!late) {
     gsap.set(giantChars, { yPercent: 115, opacity: 0 });
     gsap.set(['.hero__lead', '.hero__actions', '.hero__facts li', '.hero__content .eyebrow'], { y: 24, opacity: 0 });

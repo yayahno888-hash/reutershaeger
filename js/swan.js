@@ -199,31 +199,22 @@
     knob.position.set(0.222, 0.012, 0);
     headGroup.add(knob);
 
-    // schwarze Zeichnung zwischen Schnabel und Auge + Augen
-    // Alles liegt auf der Kopfoberfläche (Ellipsoid wie oben), sonst ragen die Teile
-    // bei frontaler Kamera seitlich heraus und sehen aus wie ein drittes Auge.
+    // Augen sitzen auf der Kopfoberfläche (Ellipsoid wie oben)
     var surfZ = function (x, y) {
       var t = 1 - Math.pow((x - 0.06) / 0.2, 2) - Math.pow(y / 0.135, 2);
       return 0.118 * Math.sqrt(Math.max(0, t));
     };
     var white = new THREE.MeshBasicMaterial({ color: 0xffffff });
     [1, -1].forEach(function (side) {
-      // Maske: flach, folgt der Wölbung zum Schnabel hin
-      var mx = 0.19, slope = (surfZ(mx - 0.03, 0) - surfZ(mx + 0.03, 0)) / 0.06;
-      var mask = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), black);
-      mask.scale.set(1.05, 0.32, 0.18);
-      mask.rotation.order = 'YXZ';
-      mask.rotation.y = side * Math.atan(slope);
-      mask.rotation.z = -0.15;
-      mask.position.set(mx, -0.004, side * (surfZ(mx, 0) - 0.0075));
-      headGroup.add(mask);
-      var ex = 0.128, ey = 0.016;
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 16, 12), black);
-      eye.scale.z = 0.6;
-      eye.position.set(ex, ey, side * (surfZ(ex, ey) - 0.003));
+      // Auge: runde dunkle Perle, die etwas aus dem Kopf herausragt (aus jedem Winkel ein Kreis)
+      var ex = 0.15, ey = 0.022, er = 0.02;
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(er, 20, 14), black);
+      eye.position.set(ex, ey, side * (surfZ(ex, ey) - er * 0.3));
       headGroup.add(eye);
-      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.005, 10, 8), white);
-      glint.position.set(ex + 0.005, ey + 0.006, side * (surfZ(ex + 0.005, ey + 0.006) + 0.0068));
+      // Lichtpunkt direkt auf der Augenoberfläche, nach vorn-oben-außen
+      var n = new THREE.Vector3(0.35, 0.45, side * 0.82).normalize();
+      var glint = new THREE.Mesh(new THREE.SphereGeometry(er * 0.3, 10, 8), white);
+      glint.position.copy(eye.position).addScaledVector(n, er * 0.88);
       headGroup.add(glint);
     });
     swan.add(headGroup);
@@ -491,6 +482,18 @@
     var state = { progress: 0, px: 0, py: 0, sx: 0, sy: 0, w: 1, h: 1, running: false, visible: true, time: 0 };
     var target = new THREE.Vector3();
     var clock = new THREE.Clock();
+    // Horizontlinie in Bildschirm-Pixeln melden (Startansicht, ohne Scroll und Maus),
+    // damit main.js die Riesenschrift darüber setzen kann
+    var lastHz = -1;
+    function reportHorizon() {
+      var L = layout();
+      var pitch = Math.atan2(L.height - L.look, L.dist) - Math.atan2(L.height, 110);
+      var y = Math.round((1 - Math.tan(pitch) / Math.tan(camera.fov * Math.PI / 360)) / 2 * state.h);
+      if (Math.abs(y - lastHz) < 2) return;
+      lastHz = y;
+      window.swanHorizon = y;
+      window.dispatchEvent(new CustomEvent('swan:horizon', { detail: y }));
+    }
 
     function resize() {
       var w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
@@ -503,6 +506,7 @@
       reflCam.updateProjectionMatrix();
       var rs = quality > 0 ? 0.33 : 0.5;
       rt.setSize(Math.round(w * dpr * rs), Math.round(h * dpr * rs));
+      reportHorizon();
       render(0);
     }
 
