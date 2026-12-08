@@ -718,3 +718,17 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (min-width: 600px) and (max-width: 1100px) {
   .static-day .slot, html:not(.js) .slot { width: calc(50% - clamp(1rem, 2.5vw, 2rem) / 2); }
 }
+
+/* Handy quer / sehr niedrige Fenster: Hero passt in eine Bildschirmhöhe (er ist gepinnt) */
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero__stage { min-height: 0; }
+  .hero__content { bottom: 1.25rem; }
+  .hero__content .eyebrow { margin-bottom: .5rem; }
+  .hero__title { font-size: clamp(1.9rem, 4.6vw, 2.6rem); margin-bottom: .5rem; }
+  .hero__lead { display: none; }
+  .hero__actions { margin-top: 1rem; }
+  .hero__scroll { display: none; }
+}
+@media (min-height: 561px) and (max-height: 660px) and (orientation: landscape) {
+  .hero__stage { min-height: 0; }
+}
