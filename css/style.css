@@ -702,3 +702,14 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 @media (min-width: 1181px) {
   .team__grid { grid-template-columns: repeat(5, 1fr); }
 }
+
+/* Ersatz-Schwan (ohne WebGL) auf breiten Bildschirmen rechts neben den Text, wie der 3D-Schwan */
+@media (min-width: 1101px) {
+  .hero__fallback { left: 64%; top: 44%; width: min(28vw, 24rem); }
+}
+@media (max-width: 600px) {
+  .hero__fallback { top: 38%; width: min(44vw, 13rem); }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .no-webgl .hero__fallback { display: none; }
+}

@@ -578,6 +578,13 @@
       if (document.hidden) stop(); else if (state.visible) start();
     });
     window.addEventListener('resize', resize);
+    // Grafikkontext verloren (z. B. App-Wechsel auf dem Handy): statt leerer Fläche den Logo-Schwan zeigen
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();
+      stop(); reduced = true;
+      canvas.style.visibility = 'hidden';
+      document.documentElement.classList.add('no-webgl');
+    });
 
     state.time = 4; // nicht bei t=0 starten, damit die Wellen schon laufen
     resize();
