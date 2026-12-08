@@ -676,3 +676,7 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
   @keyframes vtOut { to { opacity: 0; transform: translateY(-12px); } }
   @keyframes vtIn { from { opacity: 0; transform: translateY(16px); } }
 }
+
+/* Telefonnummer im Kontakt: Ziffern tauchen nacheinander auf */
+.contact__phone .dg { display: inline-block; }
+.contact__phone .dg-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }

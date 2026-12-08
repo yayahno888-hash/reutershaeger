@@ -523,6 +523,27 @@
       scrollTrigger: { trigger: el.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
     });
   });
+  // Kontakt: Ziffern der Telefonnummer steigen nacheinander auf
+  var phone = $('.contact__phone');
+  if (phone && !phone.querySelector('.dg')) {
+    var num = phone.textContent;
+    phone.textContent = '';
+    var mask = document.createElement('span');
+    mask.className = 'dg-mask';
+    mask.setAttribute('aria-hidden', 'true');
+    num.split('').forEach(function (ch) {
+      var s = document.createElement('span');
+      s.className = 'dg';
+      s.textContent = ch === ' ' ? ' ' : ch;
+      mask.appendChild(s);
+    });
+    phone.appendChild(mask);
+    gsap.from($$('.dg', phone), {
+      yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.035,
+      scrollTrigger: { trigger: phone, start: 'top 88%' }
+    });
+  }
+
   // Ausflugsfotos: liegen erst als Stapel in der Mitte und fächern sich beim Scrollen auf
   var phWrap = $('.outings__photos');
   if (phWrap) {
