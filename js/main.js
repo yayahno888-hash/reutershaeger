@@ -274,6 +274,7 @@
     ? window.SwanScene.init(canvas).then(function (s) {
         swan = s;
         if (!s) root.classList.add('no-webgl');
+        else requestAnimationFrame(function () { root.classList.add('swan-ready'); });
         return s;
       })
     : Promise.resolve(null).then(function () { root.classList.add('no-webgl'); });
@@ -304,10 +305,14 @@
       loader.remove();
     }
   }
-  var minTime = new Promise(function (r) { setTimeout(r, MOTION ? 1100 : 0); });
+  // Zeiten ab Seitenaufruf rechnen (nicht ab Skriptstart): auf langsamen Handys startet das Skript spät
+  var since = function (ms) { return Math.max(0, ms - (window.performance ? performance.now() : 0)); };
+  var minTime = new Promise(function (r) { setTimeout(r, MOTION ? since(1100) : 0); });
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([minTime, fonts, swanReady]).then(hideLoader, hideLoader);
-  setTimeout(hideLoader, 3500); // Sicherheitsnetz
+  // auf den Schwan nur kurz warten – er blendet weich ein, wenn er später fertig ist
+  var swanShort = Promise.race([swanReady, new Promise(function (r) { setTimeout(r, since(1600)); })]);
+  Promise.all([minTime, fonts, swanShort]).then(hideLoader, hideLoader);
+  setTimeout(hideLoader, since(2500)); // Sicherheitsnetz
 
   /* ========== ab hier nur mit Animationen ========== */
   if (!MOTION) {

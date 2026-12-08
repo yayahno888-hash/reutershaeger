@@ -742,3 +742,7 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 h1, h2, h3, .h2, .eyebrow, summary { text-wrap: balance; }
 p, dd, li { text-wrap: pretty; }
 .hero__giant, .hero__giant * { text-wrap: nowrap; }
+
+/* 3D-Szene weich einblenden, sobald sie bereit ist */
+.js .hero__canvas { opacity: 0; transition: opacity 1.2s ease; }
+.js.swan-ready .hero__canvas { opacity: 1; }
