@@ -199,17 +199,30 @@
     headGroup.add(knob);
 
     // schwarze Zeichnung zwischen Schnabel und Auge + Augen
+    // Alles liegt auf der Kopfoberfläche (Ellipsoid wie oben), sonst ragen die Teile
+    // bei frontaler Kamera seitlich heraus und sehen aus wie ein drittes Auge.
+    var surfZ = function (x, y) {
+      var t = 1 - Math.pow((x - 0.06) / 0.2, 2) - Math.pow(y / 0.135, 2);
+      return 0.118 * Math.sqrt(Math.max(0, t));
+    };
+    var white = new THREE.MeshBasicMaterial({ color: 0xffffff });
     [1, -1].forEach(function (side) {
+      // Maske: flach, folgt der Wölbung zum Schnabel hin
+      var mx = 0.18, slope = (surfZ(mx - 0.03, 0) - surfZ(mx + 0.03, 0)) / 0.06;
       var mask = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), black);
-      mask.scale.set(1.25, 0.55, 0.32);
-      mask.position.set(0.175, 0.0, side * 0.082);
+      mask.scale.set(1.05, 0.5, 0.18);
+      mask.rotation.order = 'YXZ';
+      mask.rotation.y = side * Math.atan(slope);
       mask.rotation.z = -0.15;
+      mask.position.set(mx, -0.004, side * (surfZ(mx, 0) - 0.0075));
       headGroup.add(mask);
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 12, 10), black);
-      eye.position.set(0.135, 0.022, side * 0.104);
+      var ex = 0.137, ey = 0.012;
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 12), black);
+      eye.scale.z = 0.6;
+      eye.position.set(ex, ey, side * (surfZ(ex, ey) - 0.003));
       headGroup.add(eye);
-      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      glint.position.set(0.14, 0.028, side * 0.114);
+      var glint = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 8), white);
+      glint.position.set(ex + 0.005, ey + 0.006, side * (surfZ(ex + 0.005, ey + 0.006) + 0.0062));
       headGroup.add(glint);
     });
     swan.add(headGroup);

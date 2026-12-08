@@ -158,7 +158,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: fixed; inset: 0; z-index: 300;
   display: grid; place-content: center; justify-items: center; gap: 1.25rem;
   background: var(--cream); color: var(--green);
+  /* Sicherheitsnetz ohne JavaScript: Auf langsamen Handys kommen die Skripte spät, der Loader geht trotzdem */
+  animation: loader-out .6s ease 1.3s forwards;
 }
+@keyframes loader-out { to { opacity: 0; visibility: hidden; } }
 .loader__swan { width: 7rem; height: 5.6rem; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.4s var(--ease) forwards; }
 .loader__name { margin: 0; font-family: var(--serif); font-size: 1.25rem; color: var(--green-deep); opacity: 0; animation: fade .6s .35s forwards; }
 .loader__bar { width: 9rem; height: 2px; background: var(--line); overflow: hidden; border-radius: 2px; }
@@ -589,7 +592,7 @@ html:not(.js) .day__track { width: auto; flex-wrap: wrap; }
 .to-top {
   position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 60;
   width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center;
-  background: var(--green-deep); color: var(--paper); box-shadow: 0 10px 30px -10px rgba(19, 40, 31, .55);
+  background: var(--green-deep); color: var(--paper); box-shadow: 0 0 0 2px rgba(251, 248, 241, .75), 0 10px 30px -10px rgba(19, 40, 31, .55);
   opacity: 0; visibility: hidden; transform: translateY(1rem);
   transition: opacity .35s var(--ease), transform .35s var(--ease), visibility 0s linear .35s, background-color .25s;
 }
@@ -668,6 +671,8 @@ html:not(.motion-on) .open-status.is-open::before { animation: none; }
 }
 @media (max-width: 520px) {
   .to-top { width: 2.9rem; height: 2.9rem; right: .85rem; bottom: .85rem; }
+  /* Raumtexte nicht unter den Nach-oben-Knopf laufen lassen */
+  .room-label p { padding-right: 3.2rem; }
 }
 
 /* sanfter Seitenwechsel Startseite <-> Impressum/Datenschutz (Chrome/Edge/Safari 18+, sonst normal) */

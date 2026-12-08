@@ -298,10 +298,15 @@
 
   /* ---------- Loader ---------- */
   var loader = $('.loader');
+  // Langsames Netz: Die CSS-Animation hat den Loader schon ausgeblendet, bevor dieses Skript lief.
+  // Dann den Hero nicht nochmal verstecken und einblenden (sonst flackert der Text).
+  var late = !!(loader && loader.getAnimations && loader.getAnimations().some(function (a) {
+    return a.animationName === 'loader-out' && a.currentTime > 1300;
+  }));
   function hideLoader() {
     if (!loader || loader.classList.contains('is-done')) return;
     loader.classList.add('is-done');
-    if (MOTION) {
+    if (MOTION && !late) {
       gsap.to(loader, { yPercent: -100, duration: 0.9, ease: 'power3.inOut', onComplete: function () { loader.remove(); } });
       heroIntro();
     } else {
@@ -316,6 +321,8 @@
   var swanShort = Promise.race([swanReady, new Promise(function (r) { setTimeout(r, since(1600)); })]);
   Promise.all([minTime, fonts, swanShort]).then(hideLoader, hideLoader);
   setTimeout(hideLoader, since(2500)); // Sicherheitsnetz
+  // Wenn das CSS-Sicherheitsnetz den Loader ausblendet, sofort das Hero-Intro starten
+  if (loader) loader.addEventListener('animationstart', function (e) { if (e.animationName === 'loader-out') hideLoader(); });
 
   /* ========== ab hier nur mit Animationen ========== */
   if (!MOTION) {
@@ -340,7 +347,7 @@
   }
 
   // Startzustand Hero (bis der Loader weg ist)
-  gsap.set('.hero__title .line > span', { yPercent: 110 });
+  if (!late) gsap.set('.hero__title .line > span', { yPercent: 110 });
   // Riesenschrift in Buchstaben zerlegen: sie tauchen aus dem Teich auf und versinken beim Scrollen wieder
   // (die Wasserfläche der 3D-Szene liegt davor und verdeckt alles unterhalb der Horizontlinie)
   var giantChars = [];
@@ -351,8 +358,10 @@
       word.appendChild(c); giantChars.push(c);
     });
   });
-  gsap.set(giantChars, { yPercent: 115, opacity: 0 });
-  gsap.set(['.hero__lead', '.hero__actions', '.hero__facts li', '.hero__content .eyebrow'], { y: 24, opacity: 0 });
+  if (!late) {
+    gsap.set(giantChars, { yPercent: 115, opacity: 0 });
+    gsap.set(['.hero__lead', '.hero__actions', '.hero__facts li', '.hero__content .eyebrow'], { y: 24, opacity: 0 });
+  }
 
   function heroIntro() {
     var tl = gsap.timeline({ delay: 0.35, defaults: { ease: 'power4.out' } });
