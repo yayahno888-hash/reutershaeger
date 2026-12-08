@@ -349,6 +349,25 @@
     start: 'top 88%',
     onEnter: function (els) { gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, overwrite: true }); }
   });
+  // Teamfotos öffnen sich wie die Bogentüren im Raum-Durchflug
+  ScrollTrigger.batch('.person__img', {
+    start: 'top 90%', once: true,
+    onEnter: function (els) {
+      gsap.fromTo(els,
+        { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0px 0px)' },
+        {
+          clipPath: function (i, el) { var r = getComputedStyle(el).borderTopLeftRadius || '0px'; return 'inset(0% 0% 0% 0% round ' + r + ' ' + r + ' ' + r + ' ' + r + ')'; },
+          duration: 1.3, ease: 'power3.inOut', stagger: 0.1, clearProps: 'clipPath'
+        });
+      var imgs = els.map(function (e) { return $('img', e); }).filter(Boolean);
+      // CSS-Transition (Hover-Zoom) solange abschalten, sonst ruckelt der Tween
+      imgs.forEach(function (im) { im.style.transition = 'none'; });
+      if (imgs.length) gsap.fromTo(imgs, { scale: 1.25 }, {
+        scale: 1, duration: 1.6, ease: 'power3.out', stagger: 0.1, clearProps: 'transform',
+        onComplete: function () { imgs.forEach(function (im) { im.style.transition = ''; }); }
+      });
+    }
+  });
   $$('.h2').forEach(function (h) {
     gsap.from(h, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
   });
