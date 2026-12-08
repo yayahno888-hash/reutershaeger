@@ -25,6 +25,14 @@ Eine Seite zum Durchscrollen mit 3D-Schwan, Raum-Durchflug und Tagesablauf, dazu
 - Knopf „Nach oben“ unten rechts, FAQ klappen weich auf (bei reduzierter Bewegung sofort).
 - Druckansicht: Beim Drucken erscheinen nur Willkommen, Leistungen, Kosten, Schritte, alle FAQ-Antworten und Kontakt, schwarz auf weiß. Gedacht für Angehörige, die sich die Infos ausdrucken.
 
+## Auch auf älteren Handys
+
+- Der 3D-Schwan passt sich dem Gerät an: Schwache Geräte (wenig Arbeitsspeicher, wenige Prozessorkerne) starten in einem sparsamen Modus (geringere Auflösung, 30 Bilder/s). Ruckelt es trotzdem, schaltet die Seite selbst eine Stufe herunter, zuletzt auf ein ruhiges Standbild.
+- Bei Datensparmodus oder sehr langsamem Netz (2G) wird kein 3D geladen, stattdessen erscheint der Schwan aus dem Logo.
+- Der Inhalt erscheint, ohne auf das 3D-Modell zu warten (gemessen mit Kompression, 390 px Breite: 4G ca. 1,5 s, langsames 4G mit schwacher CPU ca. 2,7 s, 3G ca. 4,4 s). Der Schwan blendet weich ein, sobald er fertig ist.
+- Auf Handys im Querformat stehen Hero und Tagesablauf so, dass nichts unter dem Bildrand verschwindet.
+- Zum Testen lässt sich die Stufe erzwingen: `?gfx=0` (voll), `?gfx=1` (sparsam), `?gfx=2` (Standbild).
+
 ## Datenschutz-Technik
 
 - Keine Cookies, kein Tracking, keine Einbettungen von Drittanbietern.
